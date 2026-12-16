@@ -442,6 +442,13 @@ def _print_training_regular_season_encoding() -> None:
     regular = frame[(frame["is_conference_tourney"] == 0) & (frame["is_ncaa_tourney"] == 0)]
     if regular.empty:
         return
+    if "seed_diff" not in regular.columns:
+        print(
+            "Training 2022-2025 regular-season encoding "
+            f"(n={len(regular)}): is_conference_tourney=0, is_ncaa_tourney=0. "
+            "seed_diff is not in the training file."
+        )
+        return
     seed = pd.to_numeric(regular["seed_diff"], errors="coerce")
     print(
         "Training 2022-2025 regular-season encoding "
@@ -769,6 +776,81 @@ def _refuse_unless_today(slate_date: str, source: str) -> None:
         sys.exit(1)
 
 
+def _parse_commence_utc(value) -> datetime | None:
+    if value is None or (isinstance(value, float) and pd.isna(value)):
+        return None
+    text = str(value).strip()
+    if not text or text.lower() == "nan":
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _restrict_lock_slate(df: pd.DataFrame, card_date: date) -> tuple[pd.DataFrame, str]:
+    """On --lock, score only games that tip on the card date (ET) and have not started."""
+    if "commence_time" not in df.columns:
+        return df.iloc[0:0].copy(), (
+            f"Lock slate {card_date.isoformat()}: no commence_time, so no games were scored."
+        )
+    now = datetime.now(timezone.utc)
+    eastern = ZoneInfo("America/New_York")
+    keep_idx = []
+    off_date = tipped = missing = 0
+    for idx, row in df.iterrows():
+        commence = _parse_commence_utc(row.get("commence_time"))
+        if commence is None:
+            missing += 1
+            continue
+        if commence.astimezone(eastern).date() != card_date:
+            off_date += 1
+            continue
+        if commence <= now:
+            tipped += 1
+            continue
+        keep_idx.append(idx)
+    kept = df.loc[keep_idx].copy() if keep_idx else df.iloc[0:0].copy()
+    note = (
+        f"Lock slate {card_date.isoformat()}: scoring {len(kept)} game(s) tipping that day and not yet started. "
+        f"Left off: {off_date} other dates, {tipped} already tipped, {missing} missing commence_time."
+    )
+    return kept, note
+
+
+def _locked_card_matchups(game_date: str) -> set[tuple[str, str]]:
+    """Home/away pairs already stored on this card. A later --lock must not score them again."""
+    import sqlite3
+
+    db = APP_ROOT / "data" / "espn.db"
+    if not db.exists():
+        return set()
+    conn = sqlite3.connect(db)
+    try:
+        rows = conn.execute(
+            """
+            SELECT home_team, away_team
+            FROM play_history
+            WHERE sport = 'NCAAB'
+              AND (shadow = 1 OR build_status = 'shadow')
+              AND COALESCE(result, '') != 'V'
+              AND (
+                    substr(date_generated, 1, 10) = ?
+                    OR substr(COALESCE(game_date, ''), 1, 10) = ?
+                  )
+            """,
+            (game_date, game_date),
+        ).fetchall()
+    except sqlite3.OperationalError:
+        return set()
+    finally:
+        conn.close()
+    return {(str(home).strip(), str(away).strip()) for home, away in rows if home and away}
+
+
 def _get_candidate_teams(kenpom_df: pd.DataFrame | None = None) -> list[str]:
     """Collect team names from team_stats_history, ncaab_team_season_stats, and KenPom CSV."""
     candidates = []
@@ -968,7 +1050,11 @@ def main() -> None:
     if live is not None:
         df, slate_date, odds_captured_at = live
         _refuse_unless_today(slate_date, str(LIVE_ODDS_PATH.name))
-        if _locked_slate_date() == slate_date and "--replace-locked" not in sys.argv:
+        if (
+            _locked_slate_date() == slate_date
+            and "--lock" not in sys.argv
+            and "--replace-locked" not in sys.argv
+        ):
             print(f"Picks for {slate_date} are locked. Leaving the slate unchanged.")
             return
         odds_label = LIVE_ODDS_PATH.name
@@ -984,7 +1070,11 @@ def main() -> None:
             sys.exit(1)
         df, path, slate_date = csv_loaded
         _refuse_unless_today(slate_date, path.name)
-        if _locked_slate_date() == slate_date and "--replace-locked" not in sys.argv:
+        if (
+            _locked_slate_date() == slate_date
+            and "--lock" not in sys.argv
+            and "--replace-locked" not in sys.argv
+        ):
             print(f"Picks for {slate_date} are locked. Leaving the slate unchanged.")
             return
         odds_label = path.name
@@ -1077,6 +1167,14 @@ def main() -> None:
             if team_name and conf_name and conf_name.lower() != "nan" and (HCA_SOURCE_SEASON, team_name) not in team_conf:
                 team_conf[(HCA_SOURCE_SEASON, team_name)] = conf_name
     _print_training_regular_season_encoding()
+    locked_matchups: set[tuple[str, str]] = set()
+    if "--lock" in sys.argv:
+        df, lock_note = _restrict_lock_slate(df, game_date_obj)
+        print(lock_note)
+        if "--replace-locked" not in sys.argv:
+            locked_matchups = _locked_card_matchups(game_date)
+            if locked_matchups:
+                print(f"Locked card already has {len(locked_matchups)} game(s); those will not be re-scored.")
     results = []
     used_kenpom = 0
     used_fallback = 0
@@ -1091,6 +1189,9 @@ def main() -> None:
             continue
         home = name_map[home_raw]
         away = name_map[away_raw]
+        if (home, away) in locked_matchups:
+            print(f"SKIP {away} @ {home}: already on the locked card", file=sys.stderr)
+            continue
         spread_cell = row.get("Spread")
         if spread_cell is None or (isinstance(spread_cell, float) and pd.isna(spread_cell)) or str(spread_cell).strip() == "":
             print(f"SKIP {away_raw} @ {home_raw}: no spread", file=sys.stderr)
@@ -1691,14 +1792,14 @@ def main() -> None:
     _write_value_plays_cache(value_plays, totals_plays, path, game_date)
     if "--lock" in sys.argv:
         _write_slate_lock(game_date)
-        print(f"Locked picks for {game_date}. Later runs will not replace them.")
+        print(f"Locked picks for {game_date}. Games already on the card were left as they are.")
 
 
 def _archive_locked_plays(value_plays: list[dict], game_date: str, odds_captured_at: str | None) -> int:
     """Write each shadow play to play_history. A locking run replaces earlier unlocked rows for that date."""
     from engine.play_history import archive_ncaab_shadow_plays, clear_ncaab_shadow_plays
 
-    if "--lock" in sys.argv:
+    if "--lock" in sys.argv and "--replace-locked" in sys.argv:
         clear_ncaab_shadow_plays(game_date)
     rows = []
     for play in value_plays:
@@ -1946,6 +2047,29 @@ def _write_value_plays_cache(
                 "reasoning_summary": reason_t,
             })
 
+    # A later lock adds plays. Games already on the card stay in the cache and are not rebuilt.
+    if "--lock" in sys.argv and "--replace-locked" not in sys.argv and cache_path.exists():
+        try:
+            previous = json.loads(cache_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
+        new_keys = {
+            (str(play.get("home_team") or ""), str(play.get("away_team") or ""))
+            for play in value_plays_list
+        }
+        kept = []
+        for play in previous.get("value_plays") or []:
+            if str(play.get("League") or "") != "NCAAB":
+                continue
+            key = (str(play.get("home_team") or ""), str(play.get("away_team") or ""))
+            if key not in new_keys and key != ("", ""):
+                kept.append(play)
+        value_plays_list = kept + value_plays_list
+        value_plays_list.sort(
+            key=lambda play: abs(float(play.get("Edge_pts") or 0)),
+            reverse=True,
+        )
+
     # POTD: top 2 spread by abs(Edge); top 2 totals by abs(Totals_Edge) when SHOW_TOTALS_PICKS
     potd_picks = {"NCAAB Pick 1": None, "NCAAB Pick 2": None, "NCAAB Totals Pick 1": None, "NCAAB Totals Pick 2": None}
     for i, vp in enumerate(value_plays_list[:2]):
@@ -2042,15 +2166,24 @@ def _save_historical_performance(
         if keep_cols and "Home" in existing.columns and "Away" in existing.columns:
             prior = existing[existing["Date"] == game_date][["Home", "Away"] + keep_cols].drop_duplicates(["Home", "Away"], keep="last")
             df_new = df_new.drop(columns=keep_cols, errors="ignore").merge(prior, on=["Home", "Away"], how="left")
-        # Replace today's countable rows. Keep rows tagged invalid so they never re-enter the record.
+        # Replace today's rows that this run scored again. Keep invalid rows, and on an
+        # adding lock keep plays already on the card so they are not duplicated or dropped.
         if "Date" in existing.columns:
             existing["Date"] = existing["Date"].astype(str).str.strip()
             if "build_status" not in existing.columns:
                 existing["build_status"] = None
-            invalid_today = (existing["Date"] == game_date) & (
-                existing["build_status"].astype(str) == "invalid_nan_features"
-            )
-            existing = existing[(existing["Date"] != game_date) | invalid_today]
+            same_day = existing["Date"] == game_date
+            invalid_today = same_day & (existing["build_status"].astype(str) == "invalid_nan_features")
+            preserve_other = "--lock" in sys.argv and "--replace-locked" not in sys.argv
+            if preserve_other and "Home" in existing.columns and "Away" in existing.columns:
+                new_keys = set(zip(df_new["Home"].astype(str), df_new["Away"].astype(str)))
+                replaced = pd.Series(
+                    [(str(h), str(a)) in new_keys for h, a in zip(existing["Home"], existing["Away"])],
+                    index=existing.index,
+                )
+                existing = existing[(~same_day) | invalid_today | (~replaced)]
+            else:
+                existing = existing[(~same_day) | invalid_today]
         df_new = df_new[[c for c in df_new.columns]]
         combined = pd.concat([existing, df_new], ignore_index=True, sort=False)
     else:

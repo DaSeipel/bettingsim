@@ -1,0 +1,123 @@
+
+=== fetch_barttorvik_2026.py  ===
+NCAAB season key: 2027
+GET https://barttorvik.com/2027_team_results.csv
+Four-factor / shooting columns in 2027_team_results.csv:
+  none
+  Not in this feed (not written, not filled): EFG_O, EFG_D, TOR, ORB, FTR, FTRD, THREE_PT_RATE, 3P_O, 2P_O
+  Four factors are joined next from https://barttorvik.com/2027_fffinal.csv.
+GET https://barttorvik.com/2027_fffinal.csv
+fffinal eFG median 51.00 is already on the training percent scale. ORB is OR% (not raw rebounds).
+Joined four factors for 365 / 365 teams
+Feature scale check (training 2022-2025 games vs live team file). Units: percent, except as noted.
+feature           train_n  train_mean  train_std   live_n  live_mean  live_std
+EFG_O                   0         nan        nan      365      50.77      4.51
+EFG_D                   0         nan        nan      365      51.00      3.95
+TOR                     0         nan        nan      365      17.93      2.49
+ORB                     0         nan        nan      365      31.83      4.81
+FTR                     0         nan        nan      365      35.74      6.86
+THREE_PT_RATE           0         nan        nan      365      40.84      5.59
+Saved 365 teams, columns ['season', 'TEAM', 'CONF', 'G', 'W', 'ADJOE', 'ADJDE', 'BARTHAG', 'ADJ_T', 'WAB', 'EFG_O', 'EFG_D', 'TOR', 'ORB', 'FTR', 'THREE_PT_RATE'] -> /Users/robertseipel/Desktop/bettingsim/bettingsim/data/ncaab/team_stats_2027.csv
+
+=== fetch_ncaab_season_games.py  ===
+NCAAB season key: 2027
+Trying Barttorvik URL: https://barttorvik.com/2027_results.csv
+  Loaded 2360 rows from https://barttorvik.com/2027_results.csv
+Barttorvik parsing summary: total_rows=2360, parsed_rows=2360, failed_rows=0
+Season-game names not in Barttorvik: 329 (left as parsed; mostly non-D1 opponents)
+Wrote 2360 games (2026-11-01 to 2026-12-16) -> /Users/robertseipel/Desktop/bettingsim/bettingsim/data/ncaab/season_games_2027.csv
+
+=== compute_current_form.py  ===
+
+[DEBUG] Gonzaga 2026 games (from historical_games.csv):
+  2026-11-27: vs Creighton             margin=-8.0
+  2026-12-02: vs Eastern Oregon        margin=+43.0
+  2026-12-05: vs UCLA                  margin=-8.0
+  2026-12-09: vs Incarnate Word        margin=+33.0
+  2026-12-12: vs Creighton             margin=-4.0
+[DEBUG] Gonzaga last-5 margins: [-8.0, 43.0, -8.0, 33.0, -4.0]  avg=11.20
+Wrote 694 teams to /Users/robertseipel/Desktop/bettingsim/bettingsim/data/ncaab/current_form_2027.csv
+
+=== fetch_ncaab_odds.py --job lock ===
+NCAAB season key: 2027  slate date ET: 2026-12-16
+Odds API events=58 future_games=58 dropped_already_started=0 credits this pull=1 used=8 remaining=492
+credits this pull=1 used=8 remaining=492
+ESPN neutralSite: matched=51 unknown=7 (unknown stays null, not false)
+Team map alias: Florida Int'l Golden Panthers -> FIU
+Team map alias: Miami Hurricanes -> Miami FL
+Team map alias: Queens University Royals -> Queens
+Team map alias: South Carolina Upstate Spartans -> USC Upstate
+Team map alias: Tenn-Martin Skyhawks -> Tennessee Martin
+Team map alias: UL Monroe Warhawks -> Louisiana Monroe
+Team name map: 107 rows (17 new) -> /Users/robertseipel/Desktop/bettingsim/bettingsim/data/ncaab/team_name_map.csv
+Stored 58 pre-tip spread snapshots. Close = last capture before tip.
+Wrote 58 game(s) to /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json
+[odds_api] credits used: 8 | remaining: 492
+
+=== predict_games.py --lock ===
+March Madness mode: OFF (season 2027, 2027-03-21 through 2027-04-12)
+NCAAB season key: 2027
+Odds source: /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json (slate 2026-12-16)
+--- Raw odds CSV (Home_Team, Away_Team, Spread) — Spread = home perspective: neg = home favored ---
+File: /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json
+  Columbia Lions | Norfolk St Spartans | Spread: -10.5
+  Georgia Bulldogs | West Georgia Wolves | Spread: -27.5
+  Buffalo Bulls | Akron Zips | Spread: 4.5
+  Temple Owls | Dartmouth Big Green | Spread: -10.5
+  Georgetown Hoyas | Sacred Heart Pioneers | Spread: -22.0
+  Penn State Nittany Lions | Tenn-Martin Skyhawks | Spread: -9.5
+  Rutgers Scarlet Knights | Saint Peter's Peacocks | Spread: -22.0
+  South Florida Bulls | Alabama Crimson Tide | Spread: 8.0
+  West Florida Argonauts | Alabama St Hornets | Spread: -5.0
+  St. Bonaventure Bonnies | Albany Great Danes | Spread: -18.5
+  Miami Hurricanes | Alcorn St Braves | Spread: -47.0
+  Ball State Cardinals | Ohio Bobcats | Spread: 5.0
+  Bowling Green Falcons | Miami (OH) RedHawks | Spread: 1.5
+  Butler Bulldogs | South Carolina Upstate Spartans | Spread: -22.5
+  Syracuse Orange | Canisius Golden Griffins | Spread: -33.5
+  North Florida Ospreys | Charleston Southern Buccaneers | Spread: -2.5
+  Georgia Southern Eagles | Coastal Carolina Chanticleers | Spread: -2.0
+  Elon Phoenix | Longwood Lancers | Spread: -5.5
+  UCF Knights | Florida Int'l Golden Panthers | Spread: -16.5
+  Florida St Seminoles | Jacksonville Dolphins | Spread: -22.5
+  James Madison Dukes | Georgia St Panthers | Spread: -7.5
+  Marshall Thundering Herd | Old Dominion Monarchs | Spread: -2.5
+  Saint Joseph's Hawks | Maryland-Eastern Shore Hawks | Spread: -26.5
+  West Virginia Mountaineers | Northern Arizona Lumberjacks | Spread: -29.0
+  Toledo Rockets | Oakland Golden Grizzlies | Spread: -5.5
+  Queens University Royals | UNC Asheville Bulldogs | Spread: -7.5
+  Wright St Raiders | Stetson Hatters | Spread: -17.5
+  Chattanooga Mocs | South Carolina St Bulldogs | Spread: -12.5
+  Western Kentucky Hilltoppers | Lipscomb Bisons | Spread: -14.5
+  Arkansas St Red Wolves | South Alabama Jaguars | Spread: -7.5
+  Southern Indiana Screaming Eagles | Bellarmine Knights | Spread: 2.0
+  Louisiana Ragin' Cajuns | UL Monroe Warhawks | Spread: -10.0
+  Northwestern Wildcats | Mercyhurst Lakers | Spread: -15.5
+  Tennessee Volunteers | Morehead St Eagles | Spread: -31.5
+  North Texas Mean Green | Winthrop Eagles | Spread: -13.5
+  Oklahoma St Cowboys | Oral Roberts Golden Eagles | Spread: -24.0
+  Troy Trojans | Louisiana Tech Bulldogs | Spread: 3.5
+  Minnesota Golden Gophers | Texas Southern Tigers | Spread: -29.5
+  Texas State Bobcats | San Francisco Dons | Spread: -8.5
+  Boise State Broncos | Utah Valley Wolverines | Spread: -16.5
+  Louisville Cardinals | LIU Sharks | Spread: -34.5
+  Texas Longhorns | Memphis Tigers | Spread: -15.5
+  Utah Utes | Portland Pilots | Spread: -11.0
+  Oregon Ducks | Southern Jaguars | Spread: -27.5
+  Murray St Racers | Illinois St Redbirds | Spread: -9.0
+  Liberty Flames | Coppin St Eagles | Spread: -20.5
+  Texas A&M Aggies | Holy Cross Crusaders | Spread: -42.0
+  Wagner Seahawks | Manhattan Jaspers | Spread: -4.0
+  Nebraska Cornhuskers | Mt. St. Mary's Mountaineers | Spread: -33.5
+  UAB Blazers | Middle Tennessee Blue Raiders | Spread: -5.0
+  Duke Blue Devils | Grambling St Tigers | Spread: -34.5
+  North Dakota Fighting Hawks | Green Bay Phoenix | Spread: -1.5
+  Howard Bison | North Carolina A&T Aggies | Spread: -5.0
+  Houston Christian Huskies | Nicholls St Colonels | Spread: -8.5
+  Iowa Hawkeyes | Bethune-Cookman Wildcats | Spread: -25.5
+  UC Davis Aggies | Idaho State Bengals | Spread: -6.0
+  Oklahoma Sooners | Jackson St Tigers | Spread: -28.5
+  Oregon St Beavers | Cleveland St Vikings | Spread: -23.0
+
+Spread model: Using XGBoost spread model (data/models/xgboost_spread_ncaab.pkl)
+Efficiency shrinkage k=4.0 using team_stats_2026.csv

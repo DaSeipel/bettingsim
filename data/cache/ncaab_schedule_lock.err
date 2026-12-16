@@ -1,0 +1,72 @@
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Possible unsplit team names (60):
+  UNSPLIT SEASON GAME TEAM: American Int'l
+  UNSPLIT SEASON GAME TEAM: Arkansas Baptist
+  UNSPLIT SEASON GAME TEAM: Arkansas Monticello
+  UNSPLIT SEASON GAME TEAM: Azusa Pacific
+  UNSPLIT SEASON GAME TEAM: Cal Poly Humboldt
+  UNSPLIT SEASON GAME TEAM: Campbellsville
+  UNSPLIT SEASON GAME TEAM: Central Penn
+  UNSPLIT SEASON GAME TEAM: Coastal Georgia
+  UNSPLIT SEASON GAME TEAM: Colorado Col.
+  UNSPLIT SEASON GAME TEAM: Columbia (SC)
+  UNSPLIT SEASON GAME TEAM: Columbia Int'l
+  UNSPLIT SEASON GAME TEAM: Cornell College
+  UNSPLIT SEASON GAME TEAM: Eastern Oregon
+  UNSPLIT SEASON GAME TEAM: Fresno Pacific
+  UNSPLIT SEASON GAME TEAM: Georgia Gwinnett
+  UNSPLIT SEASON GAME TEAM: HiloHawaii
+  UNSPLIT SEASON GAME TEAM: Howard Payne
+  UNSPLIT SEASON GAME TEAM: JWU (Providence)
+  UNSPLIT SEASON GAME TEAM: Kansas Christian
+  UNSPLIT SEASON GAME TEAM: Kent St.-Tuscarawas
+  UNSPLIT SEASON GAME TEAM: Kentucky St.
+  UNSPLIT SEASON GAME TEAM: Maine Maritime
+  UNSPLIT SEASON GAME TEAM: Michigan-Dearborn
+  UNSPLIT SEASON GAME TEAM: Monmouth (IL)
+  UNSPLIT SEASON GAME TEAM: North American
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+UNMATCHED ODDS API TEAMS (not written; predict will skip them):
+  UNMATCHED TEAM: Cleveland St Vikings
+  UNMATCHED TEAM: Holy Cross Crusaders
+  UNMATCHED TEAM: Idaho State Bengals
+  UNMATCHED TEAM: Manhattan Jaspers
+  UNMATCHED TEAM: Middle Tennessee Blue Raiders
+  UNMATCHED TEAM: Mt. St. Mary's Mountaineers
+  UNMATCHED TEAM: Murray St Racers
+  UNMATCHED TEAM: North Dakota Fighting Hawks
+  UNMATCHED TEAM: Oklahoma Sooners
+  UNMATCHED TEAM: UAB Blazers
+  UNMATCHED TEAM: Wagner Seahawks
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Traceback (most recent call last):
+  File "/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/pandas/core/indexes/base.py", line 3812, in get_loc
+    return self._engine.get_loc(casted_key)
+  File "pandas/_libs/index.pyx", line 167, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/index.pyx", line 196, in pandas._libs.index.IndexEngine.get_loc
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7088, in pandas._libs.hashtable.PyObjectHashTable.get_item
+  File "pandas/_libs/hashtable_class_helper.pxi", line 7096, in pandas._libs.hashtable.PyObjectHashTable.get_item
+KeyError: 'seed_diff'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/robertseipel/Desktop/bettingsim/bettingsim/scripts/predict_games.py", line 2189, in <module>
+    main()
+  File "/Users/robertseipel/Desktop/bettingsim/bettingsim/scripts/predict_games.py", line 1162, in main
+    _print_training_regular_season_encoding()
+  File "/Users/robertseipel/Desktop/bettingsim/bettingsim/scripts/predict_games.py", line 445, in _print_training_regular_season_encoding
+    seed = pd.to_numeric(regular["seed_diff"], errors="coerce")
+  File "/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/pandas/core/frame.py", line 4113, in __getitem__
+    indexer = self.columns.get_loc(key)
+  File "/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/pandas/core/indexes/base.py", line 3819, in get_loc
+    raise KeyError(key) from err
+KeyError: 'seed_diff'
+FAILED predict_games.py (exit 1).

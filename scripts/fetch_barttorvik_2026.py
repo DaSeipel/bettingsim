@@ -215,14 +215,16 @@ def _print_feature_scales(live: pd.DataFrame) -> None:
     print("Feature scale check (training 2022-2025 games vs live team file). Units: percent, except as noted.")
     print(f"{'feature':<16} {'train_n':>8} {'train_mean':>11} {'train_std':>10} {'live_n':>8} {'live_mean':>10} {'live_std':>9}")
     for feature in COMPARE_FEATURES:
+        def _as_series(frame: pd.DataFrame, column: str) -> pd.Series:
+            if column not in frame.columns:
+                return pd.Series(dtype=float)
+            return pd.to_numeric(frame[column], errors="coerce")
+
         train_vals = pd.concat(
-            [
-                pd.to_numeric(train.get(f"home_{feature}"), errors="coerce"),
-                pd.to_numeric(train.get(f"away_{feature}"), errors="coerce"),
-            ],
+            [_as_series(train, f"home_{feature}"), _as_series(train, f"away_{feature}")],
             ignore_index=True,
         ).dropna()
-        live_vals = pd.to_numeric(live.get(feature), errors="coerce").dropna()
+        live_vals = _as_series(live, feature).dropna()
         print(
             f"{feature:<16} {len(train_vals):8d} {train_vals.mean():11.2f} {train_vals.std():10.2f} "
             f"{len(live_vals):8d} {live_vals.mean():10.2f} {live_vals.std():9.2f}"

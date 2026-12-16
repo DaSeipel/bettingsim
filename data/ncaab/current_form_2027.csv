@@ -6,14 +6,14 @@ Adams St.,-29.0,-29.0,0.0
 Air Force,2.8,4.1,0.6
 Akron,19.8,20.4,0.6
 Alabama,-5.0,5.0,0.4
-Alabama A&M,-8.8,0.9,0.4
+Alabama A&M,-2.4,2.4,0.4
 Alabama St.,-30.4,-16.5,0.2
 Albany,-22.4,-12.7,0.0
 Albion,-38.0,-38.0,0.0
 Alcorn St.,-29.2,-31.9,0.0
 Alfred St.,-5.0,-5.0,0.0
 Alice Lloyd,-39.5,-39.5,0.0
-Allen,-33.0,-33.0,0.0
+Allen,-37.5,-37.5,0.0
 Alma,-43.0,-43.0,0.0
 American,-1.4,4.0,0.4
 American Int'l,-9.0,-9.0,0.0
@@ -29,12 +29,12 @@ Arkansas Pine Bluff,-43.2,-44.2,0.0
 Arkansas St.,5.2,10.1,0.8
 Arlington Baptist,-28.0,-28.0,0.0
 Army,8.0,2.5,0.6
-Auburn,26.8,18.7,0.8
+Auburn,32.4,17.7,1.0
 Augustana (IL),-40.0,-40.0,0.0
-Austin Peay,-9.2,1.4,0.2
+Austin Peay,-12.0,-5.0,0.2
 Averett,-46.0,-46.0,0.0
 Azusa Pacific,-43.0,-43.0,0.0
-BYU,11.0,17.7,0.6
+BYU,22.8,18.5,0.8
 Ball St.,7.4,0.8,0.6
 Baptist U. (FL),-56.0,-56.0,0.0
 Barry,-27.0,-27.0,0.0
@@ -52,7 +52,7 @@ Blackburn,-58.0,-58.0,0.0
 Bloomfield Col.,-10.0,-10.0,0.0
 Bloomsburg,-52.0,-52.0,0.0
 Blue Mountain (MS),-47.0,-47.0,0.0
-Bluefield Univ.,-43.0,-43.0,0.0
+Bluefield Univ.,-46.5,-46.5,0.0
 Bob Jones,-52.0,-52.0,0.0
 Boise St.,13.6,9.5,0.8
 Boston College,3.4,8.4,0.4
@@ -67,6 +67,7 @@ Brown,-0.4,3.2,0.4
 Bry. & Strat. (Alb.),-51.5,-51.5,0.0
 Bry. & Strat. (OH) USCAA,-30.0,-30.0,0.0
 Bry. & Strat. (Syr.),-17.0,-17.0,0.0
+Bryan,-35.0,-35.0,0.0
 Bryant,-1.8,-3.6,0.4
 Bucknell,-6.2,-10.6,0.4
 Buena Vista,-54.0,-54.0,0.0
@@ -75,7 +76,7 @@ Butler,0.8,3.9,0.4
 CCNY,-35.5,-35.5,0.0
 CWRU,-30.0,-30.0,0.0
 Cal Baptist,2.0,-5.9,0.8
-Cal Poly,-9.0,-7.5556,0.2
+Cal Poly,-8.0,-8.8,0.2
 Cal Poly Humboldt,-36.0,-36.0,0.0
 Cal St. Bakersfield,4.4,8.1,0.4
 Cal St. Fullerton,0.4,2.3,0.6
@@ -84,7 +85,7 @@ Cal St. San Marcos,-16.0,-16.0,0.0
 California,6.4,8.2,0.8
 Calumet Col.,-63.25,-63.25,0.0
 Cameron,-31.5,-31.5,0.0
-Campbell,1.4,-0.7,0.6
+Campbell,-1.6,-0.2,0.4
 Campbellsville,-27.0,-27.0,0.0
 Canisius,-13.8,-1.4,0.0
 Capital,-49.0,-49.0,0.0
@@ -95,10 +96,10 @@ Carroll (MT),-28.0,-28.0,0.0
 Centenary,-65.0,-65.0,0.0
 Central,-13.0,-13.0,0.0
 Central (IA),-53.0,-53.0,0.0
-Central Arkansas,18.8,14.7,0.8
+Central Arkansas,17.2,12.3,0.8
 Central Baptist,-49.0,-49.0,0.0
 Central Chris. Bible,-74.0,-74.0,0.0
-Central Connecticut,2.6,1.9,0.4
+Central Connecticut,-3.0,4.3,0.4
 Central Michigan,-16.0,-6.0,0.0
 Central Penn,-67.5,-67.5,0.0
 Central St. (OH),-27.5,-27.5,0.0
@@ -107,7 +108,7 @@ Champion Chris.,-36.75,-36.75,0.0
 Chapman,-26.0,-26.0,0.0
 Charleston,6.6,5.4,0.4
 Charleston Southern,10.0,2.5,0.8
-Charlotte,18.4,11.0,1.0
+Charlotte,18.4,11.3,1.0
 Chattanooga,26.8,17.0,0.8
 Cheyney,-39.8,-41.6667,0.0
 Chicago St.,-10.6,-14.3,0.4
@@ -115,53 +116,53 @@ Christendom,-52.0,-52.0,0.0
 Cincinnati,14.8,15.9,1.0
 Clarke,-45.5,-45.5,0.0
 Cleary,-24.0,-24.0,0.0
-Clemson,-4.0,1.3,0.2
+Clemson,-2.0,1.3,0.4
 Cleveland St.,9.4,5.0,0.6
 Clinton,-39.0,-39.0,0.0
 Coast Guard,-67.0,-67.0,0.0
 Coastal Carolina,7.0,5.4,0.8
 Coastal Georgia,-15.0,-15.0,0.0
 Colgate,-5.0,5.5,0.6
-Colorado,2.8,2.9,0.4
+Colorado,5.8,1.4,0.4
 Colorado Col.,-53.0,-53.0,0.0
 Colorado St.,5.4,3.3,0.8
 Columbia,-5.6,6.2,0.4
 Columbia (SC),-35.0,-35.0,0.0
 Columbia Int'l,-37.0,-37.0,0.0
 Concordia Chicago,-24.0,-24.0,0.0
-Connecticut,12.2,16.1,0.6
+Connecticut,23.6,16.4,0.8
 Coppin St.,0.0,-8.1,0.4
 Corban,-34.0,-34.0,0.0
 Cornell,14.4,12.1,0.8
 Cornell College,-36.0,-36.0,0.0
 Cornerstone,-68.0,-68.0,0.0
 Covenant,-30.0,-30.0,0.0
-Creighton,-2.4,5.9,0.6
+Creighton,2.4,6.3,0.6
 Cumberland (TN),-47.0,-47.0,0.0
 Curry,-28.0,-28.0,0.0
 Dallas,-44.0,-44.0,0.0
 Dallas Christian,-42.0,-42.0,0.0
 Dartmouth,6.2,12.5,0.4
 Davidson,11.4,11.9,1.0
-Dayton,2.0,1.4,0.4
+Dayton,9.2,3.1,0.6
 DePaul,7.2,14.8,0.4
 DeSales,-22.0,-22.0,0.0
 Defiance,-32.5,-32.5,0.0
-Delaware,3.2,5.4,0.6
-Delaware St.,3.4,-0.7,0.6
+Delaware,11.2,6.6,0.8
+Delaware St.,-3.0,-4.5,0.6
 Denver,-3.0,0.5,0.4
 Detroit Mercy,1.0,-17.2,0.4
 Dickinson St.,-41.0,-41.0,0.0
 Dillard,-33.0,-33.0,0.0
 Doane,-24.0,-24.0,0.0
-Drake,-2.4,1.4,0.4
-Drexel,-2.6,-2.8,0.4
-Duke,14.4,18.3,1.0
-Duquesne,11.4,6.9,0.6
+Drake,2.0,1.2,0.6
+Drexel,-4.8,-2.5,0.4
+Duke,15.8,16.0,1.0
+Duquesne,11.8,5.6,0.6
 Earlham,-72.0,-72.0,0.0
 East Carolina,2.8,1.5,0.4
-East Tennessee St.,10.2,10.3,0.8
-East Texas A&M,-11.2,-8.7,0.2
+East Tennessee St.,13.0,10.6,0.8
+East Texas A&M,-6.0,-9.7,0.2
 East-West U.,-68.5,-68.5,0.0
 Eastern,-62.0,-62.0,0.0
 Eastern Illinois,-4.2,-2.8,0.2
@@ -177,7 +178,7 @@ Emerson,-28.0,-28.0,0.0
 Emmanuel (MA),-45.0,-45.0,0.0
 Erskine,-30.6667,-30.6667,0.0
 Eureka,-63.5,-63.5,0.0
-Evansville,11.8,4.2,0.8
+Evansville,13.0,3.5,0.8
 Evergreen St.,-54.0,-54.0,0.0
 FIU,-4.0,3.4,0.4
 Fairfield,0.8,1.0,0.6
@@ -186,7 +187,7 @@ Ferrum,-37.0,-37.0,0.0
 Fisk,-44.0,-44.0,0.0
 Fla. Memorial,-35.0,-35.0,0.0
 Florida,13.2,13.3,0.8
-Florida A&M,-22.0,-21.8,0.0
+Florida A&M,-25.4,-25.5,0.0
 Florida Atlantic,3.8,3.4,0.4
 Florida Gulf Coast,2.6,4.1,0.6
 Florida St.,10.8,13.0,0.6
@@ -202,7 +203,7 @@ Friends,-53.0,-53.0,0.0
 Frostburg St.,-70.0,-70.0,0.0
 Furman,8.0,10.4,0.8
 Ga. Southern-East,-39.0,-39.0,0.0
-Gardner Webb,0.8,-4.8,0.4
+Gardner Webb,-1.0,-3.5,0.4
 George Fox,-46.0,-46.0,0.0
 George Mason,16.6,14.1,0.8
 George Washington,22.4,18.3,1.0
@@ -225,11 +226,11 @@ Hartwick,-8.0,-8.0,0.0
 Harvard,-7.8,-6.6,0.2
 Haskell,-94.0,-94.0,0.0
 Hawaii,2.0,6.9,0.6
-High Point,30.2,21.8,1.0
+High Point,34.6,23.4,1.0
 HiloHawaii,22.0,22.0,1.0
 Hiram,-57.0,-57.0,0.0
 Hofstra,-1.6,-8.0,0.4
-Holy Cross,-3.8,-8.6,0.4
+Holy Cross,5.4,-0.9,0.4
 Houston,17.8,19.7,0.8
 Houston Christian,3.8,12.8,0.6
 Howard,-6.6,-0.5,0.4
@@ -239,18 +240,18 @@ IU Indy,-8.6,-3.5,0.4
 Idaho,0.2,5.8,0.2
 Idaho St.,7.0,-1.2,0.6
 Illinois,35.6,31.9,1.0
-Illinois Chicago,23.0,12.2,0.8
+Illinois Chicago,26.2,11.4,1.0
 Illinois St.,13.0,13.6,0.8
-Incarnate Word,-13.2,-9.3,0.0
+Incarnate Word,-21.6,-12.5,0.0
 Ind.-Kokomo,-10.0,-10.0,0.0
 Ind.-South Bend,-17.0,-17.0,0.0
 Indiana,21.0,16.9,1.0
-Indiana St.,10.0,9.6,0.6
-Iona,2.6,-4.2,0.6
+Indiana St.,6.8,7.8,0.4
+Iona,0.6,-1.6,0.6
 Iowa,7.4,13.2,0.6
 Iowa St.,26.0,21.6,0.8
 JWU (Providence),-31.3333,-31.3333,0.0
-Jackson St.,-29.6,-25.0,0.2
+Jackson St.,-34.4,-24.5,0.0
 Jacksonville,13.4,0.1,0.4
 Jacksonville St.,-3.2,-5.2,0.4
 James Madison,6.2,15.0,0.6
@@ -285,17 +286,20 @@ Lancaster Bible,-34.0,-34.0,0.0
 Lane,-37.0,-37.0,0.0
 Lawrence,-43.0,-43.0,0.0
 Le Moyne,-8.0,-6.1,0.2
+LeMoyne-Owen,-48.0,-48.0,0.0
+LeTourneau,-42.0,-42.0,0.0
 Lees-McRae,-7.0,-7.0,0.0
 Lehigh,7.0,11.2,0.4
+Lesley,-48.0,-48.0,0.0
 Lewis & Clark,-52.0,-52.0,0.0
 Liberty,22.4,18.7,0.6
 Life (GA),-24.5,-24.5,0.0
 Lincoln (CA),-38.4,-40.6667,0.0
 Lincoln (MO),-28.0,-28.0,0.0
-Lindenwood,11.8,7.5,0.6
+Lindenwood,24.2,6.0,0.8
 Lindsey Wilson,-6.0,-6.0,0.0
 Lipscomb,-10.4,-4.0,0.2
-Little Rock,6.8,0.1,0.4
+Little Rock,2.8,2.0,0.4
 Livingstone,-21.0,-21.0,0.0
 Long Beach St.,-2.6,-9.1,0.6
 Longwood,-4.6,3.2,0.6
@@ -322,7 +326,7 @@ Marist,-3.0,-1.6,0.4
 Marquette,24.4,15.5,0.8
 Marshall,16.2,5.9,0.8
 Mary Baldwin,-24.5,-24.5,0.0
-Maryland,-4.0,3.3,0.4
+Maryland,5.6,8.9,0.6
 Maryland Eastern Shore,-25.8,-20.7,0.0
 Maryville (MO),-42.0,-42.0,0.0
 Massachusetts,-6.0,0.3,0.4
@@ -334,7 +338,7 @@ Me.-Augusta,-43.5,-43.5,0.0
 Medgar Evers,-43.0,-43.0,0.0
 Memphis,0.2,3.1,0.4
 Menlo,-14.5,-14.5,0.0
-Mercer,1.6,-1.1,0.6
+Mercer,0.8,-1.4,0.6
 Mercy,-48.0,-48.0,0.0
 Mercyhurst,-8.2,-1.2,0.6
 Merrimack,-8.2,-3.3,0.2
@@ -346,61 +350,61 @@ Michigan,15.0,7.4,0.8
 Michigan St.,13.0,14.1,1.0
 Michigan-Dearborn,-24.0,-24.0,0.0
 Mid-Amer. Christian,-8.0,-8.0,0.0
-Middle Tennessee,6.4,0.4,0.6
+Middle Tennessee,-0.2,2.5,0.4
 Midway,-55.6667,-55.6667,0.0
 Milligan,-39.0,-39.0,0.0
 Millsaps,-28.0,-28.0,0.0
-Milwaukee,-12.0,-4.9,0.0
+Milwaukee,-13.2,-11.5,0.0
 Minn.-Crookston,-31.0,-31.0,0.0
 Minnesota,-5.2,7.1,0.2
 Misericordia,-25.0,-25.0,0.0
 Mission U.,-38.0,-38.0,0.0
-Mississippi,10.6,22.1,0.8
-Mississippi St.,3.2,9.1,0.4
-Mississippi Valley St.,-26.6,-24.7778,0.0
+Mississippi,14.6,21.0,0.8
+Mississippi St.,12.2,9.1,0.6
+Mississippi Valley St.,-25.4,-26.1,0.0
 Missouri,-1.4,11.8,0.4
 Missouri St.,-16.4,0.1,0.0
 Mitchell,-39.5,-39.5,0.0
 Mo. Baptist,-71.0,-71.0,0.0
-Monmouth,-12.0,-13.0,0.0
+Monmouth,-10.0,-11.3,0.0
 Monmouth (IL),-44.0,-44.0,0.0
 Montana,-10.6,0.3,0.4
 Montana St.,22.2,11.1,0.6
 Montreat,-58.5,-58.5,0.0
-Morehead St.,-5.4,0.2,0.2
-Morgan St.,-15.8,-6.1,0.0
+Morehead St.,1.4,-4.1,0.4
+Morgan St.,-20.4,-14.2,0.0
 Morris,-39.0,-39.0,0.0
 Mount Aloysius,-36.0,-36.0,0.0
 Mount Olive,-36.0,-36.0,0.0
-Mount St. Mary's,-3.2,-11.0,0.4
+Mount St. Mary's,-9.8,-9.7,0.2
 Mt. Marty,-37.5,-37.5,0.0
 Mt. St. Mary (NY),-77.0,-77.0,0.0
 Murray St.,21.0,18.6,1.0
 Muskingum,-48.0,-48.0,0.0
-N.C. State,16.6,15.4,0.8
+N.C. State,10.0,13.8,0.6
 N.C. Wesleyan,-41.5,-41.5,0.0
 NJIT,-7.0,-11.9,0.4
 Navy,-8.4,-1.8,0.4
 Nebraska,12.2,15.9,0.8
-Nebraska Omaha,1.8,-3.4,0.6
+Nebraska Omaha,2.8,-0.4,0.6
 Neumann,-41.0,-41.0,0.0
 Nevada,19.0,10.7,1.0
 New College (FL),-37.0,-37.0,0.0
 New Hampshire,-10.6,-3.5,0.4
 New Haven,11.2,8.2,0.4
-New Mexico,-0.6,9.5556,0.6
-New Mexico St.,-2.8,-6.8889,0.2
+New Mexico,7.4,10.1,0.8
+New Mexico St.,0.8,-5.9,0.4
 New Orleans,-11.6,-5.8,0.0
 Newberry,-46.0,-46.0,0.0
 Newman,-15.5,-15.5,0.0
 Niagara,7.8,-2.6,0.8
 Nicholls St.,-15.2,-14.0,0.0
 Norfolk St.,-4.0,-10.8,0.4
-North Alabama,-0.8,0.0,0.4
+North Alabama,-3.6,-2.1,0.2
 North American,-54.0,-54.0,0.0
-North Carolina,7.6,10.6,0.6
+North Carolina,0.0,10.0,0.6
 North Carolina A&T,7.4,6.4,0.6
-North Carolina Central,-11.2,0.5,0.2
+North Carolina Central,-26.0,-1.5,0.0
 North Central (MN),-62.0,-62.0,0.0
 North Dakota,5.0,5.5,0.6
 North Dakota St.,-12.8,-5.4,0.2
@@ -413,7 +417,7 @@ Northern Arizona,9.8,1.9,0.8
 Northern Colorado,-0.6,-0.9,0.6
 Northern Illinois,4.4,7.8,0.8
 Northern Iowa,-3.0,-6.4,0.4
-Northern Kentucky,10.0,-1.3,0.8
+Northern Kentucky,9.2,0.6,0.8
 Northern New Mexico,-50.0,-50.0,0.0
 Northwest (WA),-31.5,-31.5,0.0
 Northwest Indian,-79.0,-79.0,0.0
@@ -425,7 +429,7 @@ Notre Dame (MD),-44.5,-44.5,0.0
 Oakland,-23.2,-21.1,0.0
 Oakwood,-43.5,-43.5,0.0
 Ohio,13.2,9.0,0.6
-Ohio St.,4.4,10.6,0.4
+Ohio St.,10.2,10.5,0.6
 Oklahoma,8.6,9.3,0.6
 Oklahoma City,-43.0,-43.0,0.0
 Oklahoma Panhandle,-6.0,-6.0,0.0
@@ -436,7 +440,8 @@ Oral Roberts,0.8,5.9,0.8
 Oregon,8.2,7.7,0.6
 Oregon St.,13.2,14.4,1.0
 Ottawa (KS),-48.0,-48.0,0.0
-Pacific,3.6,-2.2,0.6
+Our Lady of the Lake,-30.0,-30.0,0.0
+Pacific,1.2,-2.2,0.4
 Paine,-49.0,-49.0,0.0
 Paul Quinn,-16.5,-16.5,0.0
 Penn,11.4,9.3,0.8
@@ -457,13 +462,13 @@ Peru St.,-45.0,-45.0,0.0
 Pfeiffer,-56.0,-56.0,0.0
 Piedmont,-68.0,-68.0,0.0
 Pine BluffArkansas,45.0,45.0,1.0
-Pittsburgh,3.4,9.6,0.8
+Pittsburgh,6.4,10.3,0.8
 Plattsburgh St.,-45.0,-45.0,0.0
 Point,-50.0,-50.0,0.0
 Portland,-6.2,2.9,0.4
 Portland St.,26.4,21.3,1.0
-Prairie View A&M,-5.2,-10.7,0.2
-Presbyterian,-0.2,0.4,0.4
+Prairie View A&M,6.4,-6.8,0.4
+Presbyterian,7.8,6.0,0.4
 Princeton,7.4,5.6,0.6
 Providence,13.8,11.3,0.6
 Puget Sound,-37.0,-37.0,0.0
@@ -472,10 +477,11 @@ Purdue Fort Wayne,-14.2,-2.5,0.2
 Queens,2.2,-7.5,0.6
 Quinnipiac,-0.2,0.1,0.4
 RIT,-46.0,-46.0,0.0
-Radford,14.2,8.6,0.6
+Radford,20.2,15.9,0.6
 Randall,-44.0,-44.0,0.0
 Randolph,-7.0,-7.0,0.0
 Regent,-33.5,-33.5,0.0
+Regis (MA),-54.0,-54.0,0.0
 Regis CO,-47.0,-47.0,0.0
 Reinhardt,-37.0,-37.0,0.0
 Rhode Island,5.8,7.7,0.8
@@ -498,13 +504,13 @@ SUNY Potsdam,-57.0,-57.0,0.0
 Sacramento St.,1.8,-1.4444,0.2
 Sacred Heart,-1.2,-5.9,0.4
 Saint Joseph's,12.2,10.8,0.6
-Saint Louis,14.2,10.9,0.8
+Saint Louis,22.2,14.5,0.8
 Saint Mary's,-2.4,7.5,0.4
 Saint Peter's,-5.8,-10.4444,0.4
 Saint Vincent,-34.0,-34.0,0.0
 Salish-Kootenai,-65.0,-65.0,0.0
-Sam Houston St.,-1.0,3.6,0.4
-Samford,7.0,4.4,0.6
+Sam Houston St.,1.2,-0.3,0.6
+Samford,11.8,5.0,0.6
 San Diego,4.8,7.0,0.6
 San Diego St.,6.8,14.0,0.6
 San Francisco,15.6,6.5,0.8
@@ -512,14 +518,14 @@ San Francisco St.,-30.0,-30.0,0.0
 San Jose St.,6.6,2.5,0.8
 Santa Clara,5.4,1.5,0.4
 Schreiner,-62.0,-62.0,0.0
-Seattle,21.8,16.3,0.8
-Seton Hall,20.8,12.2,1.0
+Seattle,23.2,16.4,0.8
+Seton Hall,14.6,13.0,1.0
 Shenandoah,-39.0,-39.0,0.0
-Siena,11.0,3.9,0.8
+Siena,11.8,3.0,1.0
 Simon Fraser,-37.0,-37.0,0.0
 Simpson,-42.0,-42.0,0.0
 South Alabama,7.6,4.4,0.8
-South Carolina,5.0,12.2,0.8
+South Carolina,3.6,8.7,0.8
 South Carolina St.,-6.0,-8.7,0.2
 South Dakota,-4.4,6.5,0.4
 South Dakota St.,16.8,11.8,0.8
@@ -548,7 +554,7 @@ St. Joseph's LI,-46.0,-46.0,0.0
 St. Lawrence,-33.0,-33.0,0.0
 St. Mary's MD,-56.0,-56.0,0.0
 St. Mary-Woods,-70.0,-70.0,0.0
-St. Thomas,14.0,12.1,0.6
+St. Thomas,17.8,13.0,0.8
 St. Xavier,-43.0,-43.0,0.0
 St.Colorado,15.0,15.0,1.0
 St.New Mexico,8.0,8.0,1.0
@@ -558,8 +564,8 @@ Stanton,-36.5,-36.5,0.0
 Stephen F. Austin,2.8,8.5,0.6
 Stetson,-0.2,-5.7,0.4
 Stillman,-24.0,-24.0,0.0
-Stonehill,5.6,-7.0,0.6
-Stony Brook,22.2,16.6,1.0
+Stonehill,6.8,0.4,0.6
+Stony Brook,16.6,15.6,0.8
 Syracuse,18.4,15.0,1.0
 TCU,13.4,14.7,0.8
 Tarleton St.,14.0,5.0,0.8
@@ -572,10 +578,11 @@ Texas,14.4,21.4,1.0
 Texas A&M,16.6,21.7,0.8
 Texas A&M Corpus Chris,4.4,3.8,0.6
 Texas A&M Kingsville,-30.0,-30.0,0.0
+Texas Col.,-52.0,-52.0,0.0
 Texas Lutheran,-57.0,-57.0,0.0
 Texas Southern,-21.0,-17.6,0.0
 Texas St.,8.6,15.7,0.8
-Texas Tech,6.6,18.7,0.6
+Texas Tech,17.0,19.7,0.8
 The Citadel,-5.2,8.1,0.2
 Thomas (ME),-59.0,-59.0,0.0
 Toccoa Falls,-40.5,-40.5,0.0
@@ -587,7 +594,7 @@ Trinity Jacksonville,-52.0,-52.0,0.0
 Troy,-2.0,-4.2,0.6
 Truman St.,-17.0,-17.0,0.0
 Tulane,14.2,3.9,0.8
-Tulsa,31.8,17.6,0.8
+Tulsa,38.2,17.7,1.0
 Tusculum,-7.0,-7.0,0.0
 Tuskegee,-27.0,-27.0,0.0
 UAB,4.0,4.7,0.4
@@ -595,7 +602,7 @@ UC Davis,0.6,4.2,0.6
 UC Irvine,7.6,11.9,0.8
 UC Merced,-50.0,-50.0,0.0
 UC Riverside,1.0,5.9,0.2
-UC San Diego,1.2,-1.2,0.4
+UC San Diego,-0.6,-5.5,0.4
 UC Santa Barbara,14.4,19.6,0.8
 UCCS,-38.0,-38.0,0.0
 UCF,12.2,8.3,0.6
@@ -605,17 +612,17 @@ UMBC,-7.0,-9.7,0.4
 UMKC,11.8,5.7,0.6
 UMass Lowell,-7.8,-2.4,0.2
 UNC Asheville,5.8,-0.1,0.6
-UNC Greensboro,-17.2,-7.3,0.0
+UNC Greensboro,-14.8,-7.9,0.0
 UNC Wilmington,7.2,13.0,1.0
 UNLV,6.0,-1.2,0.6
 UNT Dallas,-25.0,-25.0,0.0
 USC,4.0,18.1,0.8
 USC Upstate,4.4,1.4,0.8
-UT Arlington,-11.8,0.6,0.2
+UT Arlington,-4.8,4.4,0.2
 UT Dallas,-19.0,-19.0,0.0
-UT Rio Grande Valley,-2.6,6.5,0.6
+UT Rio Grande Valley,-6.2,2.3,0.4
 UTEP,1.6,6.0,0.6
-UTSA,-21.8,-5.8,0.0
+UTSA,-12.2,-3.0,0.2
 Union Commonwealth,-42.0,-42.0,0.0
 Union TN,-10.0,-10.0,0.0
 UnionPacific,55.0,55.0,1.0
@@ -624,7 +631,7 @@ Utah St.,23.2,28.4,0.8
 Utah Tech,6.0,4.8,0.8
 Utah Valley,-5.0,1.9,0.2
 Utica,-59.0,-59.0,0.0
-VCU,16.8,13.1,1.0
+VCU,22.0,15.0,1.0
 VMI,18.2,12.4,0.6
 VTSU Lyndon,-43.0,-43.0,0.0
 VTSU Randolph,-61.5,-61.5,0.0
@@ -639,7 +646,7 @@ Virginia-Lynchburg,-70.8,-64.3,0.0
 Viterbo,-20.0,-20.0,0.0
 Voorhees,-52.5,-52.5,0.0
 Wagner,-5.2,-6.4,0.4
-Wake Forest,14.2,13.6,0.6
+Wake Forest,19.8,19.4,0.6
 Waldorf,-33.0,-33.0,0.0
 Warner,-32.0,-32.0,0.0
 Warren Wilson,-37.5,-37.5,0.0
@@ -648,7 +655,7 @@ Washington,1.2,4.9,0.4
 Washington Adventist,-23.0,-23.0,0.0
 Washington Col.,-42.0,-42.0,0.0
 Washington St.,-4.6,4.0,0.2
-Weber St.,-7.0,-6.9,0.4
+Weber St.,-12.4,-11.0,0.4
 Webster,-25.0,-25.0,0.0
 Welch,-55.0,-55.0,0.0
 West Coast Baptist,-75.5,-75.5,0.0
@@ -663,6 +670,7 @@ Western Illinois,-10.4,-7.9,0.2
 Western Kentucky,-2.6,5.6,0.6
 Western Michigan,9.8,16.1,0.6
 Western New Mexico,-7.0,-7.0,0.0
+Westminster (MO),-56.0,-56.0,0.0
 Wheaton (MA),-32.0,-32.0,0.0
 Whittier,-28.0,-28.0,0.0
 Wichita St.,15.6,19.4,0.8
@@ -684,4 +692,4 @@ Xavier,12.2,11.9,0.6
 Yale,6.6,6.8,0.6
 York (NE),-12.0,-12.0,0.0
 York (NY),-52.0,-52.0,0.0
-Youngstown St.,9.0,-3.8,0.8
+Youngstown St.,2.2,-4.4,0.6
