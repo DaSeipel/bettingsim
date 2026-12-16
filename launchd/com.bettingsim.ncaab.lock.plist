@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bettingsim.ncaab.lock</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/python3</string>
+    <string>/Users/robertseipel/Desktop/bettingsim/bettingsim/scripts/run_ncaab_schedule.py</string>
+    <string>lock</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/robertseipel/Desktop/bettingsim/bettingsim</string>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>11</integer>
+    <key>Minute</key>
+    <integer>0</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/Users/robertseipel/Desktop/bettingsim/bettingsim/data/cache/ncaab_schedule_lock.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/robertseipel/Desktop/bettingsim/bettingsim/data/cache/ncaab_schedule_lock.err</string>
+</dict>
+</plist>

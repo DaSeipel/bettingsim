@@ -1,6 +1,7 @@
 {
-  "k": 0.033916,
-  "intercept": 0.528921,
-  "edge0": -15.5949,
-  "description": "P(cover) = 1 / (1 + exp(-(k*edge + intercept))). edge = pred_margin - market_spread (home)."
+  "k": 0.04556009376923419,
+  "intercept": -0.04455193332661138,
+  "edge0": 0.9778718532115137,
+  "description": "P(home covers) = 1 / (1 + exp(-(k*edge + intercept))). edge = pred_margin + market_spread, market_spread is the home line (negative when home is favored).",
+  "fit_on": "walk-forward out-of-sample games 2023-2026 with a closing spread, pushes excluded"
 }

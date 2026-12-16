@@ -9,11 +9,15 @@ from __future__ import annotations
 
 import io
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import pandas as pd
 import requests
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from engine.utils import game_season_from_date
 
@@ -433,20 +437,15 @@ def build_training_data() -> pd.DataFrame:
 
 
 def main() -> None:
-    print("Building NCAAB training data...")
-    print("(1) Ensuring team stats for 2021-2025...")
-    ensure_team_stats_files()
-    print("(2) Loading historical games, form features, and matching team stats...")
-    df = build_training_data()
-    if df.empty:
-        print("No training rows produced.")
-        return
-    TRAINING_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    df.to_csv(TRAINING_DATA_PATH, index=False)
-    print(f"Saved {len(df)} rows to {TRAINING_DATA_PATH}")
-    feats = [c for c in df.columns if c not in ("date", "season", "home_team", "away_team", "actual_margin", "actual_total")]
-    print(f"  Features ({len(feats)}): {feats}")
-    print(f"  Target: actual_margin (mean={df['actual_margin'].mean():.2f}), actual_total (mean={df['actual_total'].mean():.1f})")
+    """Point-in-time rebuild. The older end-of-season join stays in this file and is not called."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "ncaab_build_pit",
+        Path(__file__).resolve().parent / "ncaab_build_pit.py",
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    raise SystemExit(module.main())
 
 
 if __name__ == "__main__":

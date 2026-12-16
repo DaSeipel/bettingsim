@@ -62,6 +62,19 @@ def _ensure_result_columns(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE play_history ADD COLUMN actual_payout REAL")
     if "manual_review_flag" not in cols:
         conn.execute("ALTER TABLE play_history ADD COLUMN manual_review_flag INTEGER DEFAULT 0")
+    for name, decl in (
+        ("game_date", "TEXT"),
+        ("blended_edge", "REAL"),
+        ("raw_model_margin", "REAL"),
+        ("market_spread", "REAL"),
+        ("odds_captured_at", "TEXT"),
+        ("shadow", "INTEGER"),
+        ("build_status", "TEXT"),
+        ("closing_spread", "REAL"),
+        ("clv_pts", "REAL"),
+    ):
+        if name not in cols:
+            conn.execute(f"ALTER TABLE play_history ADD COLUMN {name} {decl}")
 
 
 def archive_value_plays(
@@ -192,6 +205,187 @@ def archive_value_plays(
     finally:
         conn.close()
     return n
+
+
+def archive_ncaab_shadow_plays(
+    plays: list[dict],
+    db_path: Path | None = None,
+) -> int:
+    """Insert shadow NCAAB spreads. Re-archiving the same line updates the edge fields and leaves a grade in place."""
+    if not plays:
+        return 0
+    path = db_path or _default_db_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(path)
+    n = 0
+    try:
+        _create_table(conn)
+        for row in plays:
+            game_date = str(row.get("game_date") or "").strip()[:10]
+            home_team = str(row.get("home_team") or "").strip()
+            away_team = str(row.get("away_team") or "").strip()
+            recommended_side = str(row.get("recommended_side") or "").strip()
+            if not game_date or not home_team or not away_team or not recommended_side:
+                continue
+            spread_or_total = row.get("spread_or_total")
+            try:
+                spread_or_total = float(spread_or_total)
+            except (TypeError, ValueError):
+                spread_or_total = -999.0
+            price = row.get("price")
+            try:
+                market_odds = int(round(float(price)))
+            except (TypeError, ValueError):
+                market_odds = 0
+            edge = row.get("blended_edge")
+            try:
+                edge_f = float(edge) if edge is not None and not pd.isna(edge) else None
+            except (TypeError, ValueError):
+                edge_f = None
+            margin = row.get("raw_model_margin")
+            try:
+                margin_f = float(margin) if margin is not None and not pd.isna(margin) else None
+            except (TypeError, ValueError):
+                margin_f = None
+            market_spread = row.get("market_spread")
+            try:
+                market_spread_f = float(market_spread) if market_spread is not None and not pd.isna(market_spread) else None
+            except (TypeError, ValueError):
+                market_spread_f = None
+            captured = row.get("odds_captured_at")
+            captured_s = str(captured).strip() if captured is not None and not pd.isna(captured) else None
+            conn.execute(
+                """
+                INSERT INTO play_history
+                (date_generated, sport, home_team, away_team, bet_type, recommended_side,
+                 spread_or_total, my_edge_pct, my_probability, market_odds_at_time,
+                 recommended_stake, confidence_tier, reasoning_summary,
+                 game_date, blended_edge, raw_model_margin, market_spread,
+                 odds_captured_at, shadow, build_status)
+                VALUES (?, 'NCAAB', ?, ?, 'Spread', ?, ?, ?, 0, ?, NULL, 'uncalibrated', NULL,
+                        ?, ?, ?, ?, ?, 1, 'shadow')
+                ON CONFLICT(date_generated, sport, home_team, away_team, bet_type, recommended_side, spread_or_total)
+                DO UPDATE SET
+                    my_edge_pct = excluded.my_edge_pct,
+                    market_odds_at_time = excluded.market_odds_at_time,
+                    confidence_tier = 'uncalibrated',
+                    game_date = excluded.game_date,
+                    blended_edge = excluded.blended_edge,
+                    raw_model_margin = excluded.raw_model_margin,
+                    market_spread = excluded.market_spread,
+                    odds_captured_at = excluded.odds_captured_at,
+                    shadow = 1,
+                    build_status = 'shadow'
+                """,
+                (
+                    game_date,
+                    home_team,
+                    away_team,
+                    recommended_side,
+                    spread_or_total,
+                    abs(edge_f) if edge_f is not None else 0.0,
+                    market_odds,
+                    game_date,
+                    edge_f,
+                    margin_f,
+                    market_spread_f,
+                    captured_s,
+                ),
+            )
+            n += 1
+        conn.commit()
+    finally:
+        conn.close()
+    return n
+
+
+def clear_ncaab_shadow_plays(game_date: str, db_path: Path | None = None) -> int:
+    """Drop shadow rows for one slate date so the locking run can replace an earlier unlocked archive."""
+    path = db_path or _default_db_path()
+    if not path.exists():
+        return 0
+    conn = sqlite3.connect(path)
+    try:
+        _create_table(conn)
+        cur = conn.execute(
+            """
+            DELETE FROM play_history
+            WHERE date_generated = ?
+              AND sport = 'NCAAB'
+              AND (shadow = 1 OR build_status = 'shadow')
+              AND (result IS NULL OR TRIM(result) = '')
+            """,
+            (game_date,),
+        )
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
+
+
+def void_ncaab_after_title(
+    title_game: str = "2026-04-06",
+    next_season_start: str = "2026-10-01",
+    db_path: Path | None = None,
+) -> int:
+    """Void pending NCAAB rows dated after the title game and before the next season."""
+    path = db_path or _default_db_path()
+    if not path.exists():
+        return 0
+    conn = sqlite3.connect(path)
+    try:
+        _create_table(conn)
+        cur = conn.execute(
+            """
+            UPDATE play_history
+            SET result = 'V'
+            WHERE sport LIKE 'NCAAB%'
+              AND (result IS NULL OR TRIM(result) = '')
+              AND substr(date_generated, 1, 10) > ?
+              AND substr(date_generated, 1, 10) < ?
+            """,
+            (title_game, next_season_start),
+        )
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
+
+
+def apply_ncaab_shadow_grade(
+    game_date: str,
+    home_team: str,
+    away_team: str,
+    result: str | None,
+    closing_spread: float | None,
+    clv_pts: float | None,
+    db_path: Path | None = None,
+) -> int:
+    """Write a shadow grade and close onto matching play_history rows. Does not touch voids."""
+    path = db_path or _default_db_path()
+    if not path.exists():
+        return 0
+    conn = sqlite3.connect(path)
+    try:
+        _create_table(conn)
+        cur = conn.execute(
+            """
+            UPDATE play_history
+            SET result = COALESCE(?, result),
+                closing_spread = COALESCE(?, closing_spread),
+                clv_pts = COALESCE(?, clv_pts)
+            WHERE substr(date_generated, 1, 10) = ?
+              AND home_team = ?
+              AND away_team = ?
+              AND (shadow = 1 OR build_status = 'shadow')
+              AND (result IS NULL OR TRIM(result) = '' OR result IN ('W', 'L', 'P'))
+            """,
+            (result, closing_spread, clv_pts, game_date, home_team, away_team),
+        )
+        conn.commit()
+        return cur.rowcount
+    finally:
+        conn.close()
 
 
 def _american_to_decimal(american: float) -> float:
@@ -330,7 +524,7 @@ def load_play_history(
                     "result", "actual_payout", "manual_review_flag",
                 ]
             )
-        q = "SELECT play_id, date_generated, sport, home_team, away_team, bet_type, recommended_side, spread_or_total, my_edge_pct, my_probability, market_odds_at_time, recommended_stake, confidence_tier, reasoning_summary, result, actual_payout, COALESCE(manual_review_flag, 0) AS manual_review_flag FROM play_history WHERE 1=1"
+        q = "SELECT * FROM play_history WHERE 1=1"
         params: list = []
         if league:
             q += " AND sport = ?"

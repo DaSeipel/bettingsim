@@ -6,10 +6,10 @@ check for today's odds, run predictions, and print a summary.
 Steps:
   1. fetch_barttorvik_2026.py  — latest team stats (continue on failure)
   2. fetch_historical_games.py — update game results (continue on failure)
-  3. compute_current_form.py   — update form stats for 2026 (continue on failure)
+  3. compute_current_form.py   — form for the current season key (continue on failure)
   [if --retrain] build_training_data.py, train_spread_model.py, train_totals_model.py
-  4. Check data/odds/ for today's file: Month_DD_YYYY_Odds.csv (e.g. March_10_2026_Odds.csv)
-  5. predict_games.py — generate predictions
+  4. fetch_ncaab_odds.py — The Odds API slate (live_ncaab_odds.json)
+  5. predict_games.py — today's JSON, or today's manual CSV only
   6. Print summary: value plays count, top 2 POTD, warnings
 
 Flags:
@@ -134,17 +134,12 @@ def main() -> int:
         _run_step("train_spread_model", "train_spread_model.py", APP_ROOT, continue_on_fail=True)
         _run_step("train_totals_model", "train_totals_model.py", APP_ROOT, continue_on_fail=True)
 
-    # 4. Check odds file for today
-    if not ODDS_DIR.exists():
-        print("\nNo odds file for today — skipping predictions")
-        print(f"  (directory data/odds/ missing; expected {odds_filename})")
-        return 0
-    if not odds_path.exists():
-        print("\nNo odds file for today — skipping predictions")
-        print(f"  (expected {odds_path.relative_to(APP_ROOT)})")
-        return 0
+    # 4. Live Odds API slate (manual CSV is only a fallback inside predict_games)
+    print("\n--- NCAAB odds ---")
+    if not _run_step("fetch_ncaab_odds", "fetch_ncaab_odds.py", APP_ROOT, continue_on_fail=False):
+        return 1
 
-    # 5. Run predictions (uses most recent CSV in data/odds/ by mtime; ensure desired file is latest if backtesting)
+    # 5. Run predictions (live JSON dated today, else today's CSV; refuses any other date)
     print("\n--- Predictions ---")
     ok = _run_step("predict_games", "predict_games.py", APP_ROOT, continue_on_fail=False)
     if not ok:

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from datetime import date, datetime, timezone, timedelta
 from pathlib import Path
 from typing import Any, Optional
@@ -1117,6 +1118,12 @@ def run_pipeline_to_cache(
     cache_path.parent.mkdir(parents=True, exist_ok=True)
 
     def _write_fallback(error_message: str) -> None:
+        print(
+            f"Pipeline error (last cache kept): {error_message}",
+            file=sys.stderr,
+        )
+        if cache_path.exists():
+            return
         payload = {
             "value_plays": [],
             "totals_plays": [],

@@ -10,14 +10,11 @@ from typing import Literal
 from zoneinfo import ZoneInfo
 
 
-CFB_SHADOW_MODE = True
-CFB_MODEL_STATUS = "failed_gate_2026_08_19"
 EASTERN = ZoneInfo("America/New_York")
 PIPELINE_FRESH_HOURS = 6
 APP_ROOT = Path(__file__).resolve().parents[1]
 
 PIPELINE_CACHE_PATHS = {
-    "CFB": APP_ROOT / "data" / "cache" / "cfb_value_plays.json",
     "MLB": APP_ROOT / "data" / "cache" / "mlb_value_plays.json",
     "NCAAB": APP_ROOT / "data" / "cache" / "value_plays_cache.json",
 }
@@ -26,12 +23,6 @@ PipelineStatus = Literal["fresh", "stale", "missing"]
 logger = logging.getLogger(__name__)
 
 SPORT_CONFIG = {
-    "CFB": {
-        "start": (8, 20),
-        "end": (1, 20),
-        "returns": "August 20",
-        "accent": "#8e7cc3",
-    },
     "MLB": {
         "start": (3, 15),
         "end": (11, 5),

@@ -7,9 +7,10 @@ Current focus: refresh the 2026 season, which is currently incomplete
 first; if that fails, we log an error and exit without touching existing data.
 
 Columns in historical_games.csv:
-  date, home_team, away_team, home_score, away_score, margin, neutral_site, closing_spread
+  date, home_team, away_team, home_score, away_score, margin, neutral_site, trank_line
 
-Note: closing_spread is not provided by Barttorvik and will remain empty here.
+trank_line is Barttorvik's T-Rank projected spread from the results text
+("Team -5.6, 78-73 (70%)"), home perspective. It is not a market close.
 """
 from __future__ import annotations
 
@@ -26,16 +27,15 @@ APP_ROOT = Path(__file__).resolve().parent.parent
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 
-from engine.utils import game_season_from_date
+from engine.utils import game_season_from_date, ncaab_season
 
 NCAAB_DIR = APP_ROOT / "data" / "ncaab"
 HISTORICAL_GAMES_PATH = NCAAB_DIR / "historical_games.csv"
+_SEASON = ncaab_season()
 
 BARTTORVIK_RESULTS_URLS = [
-    # Primary guess for game-level 2026 results
-    "https://barttorvik.com/2026_results.csv",
-    # Fallback: some installations expose season results at this path
-    "https://barttorvik.com/2026_team_results.csv",
+    f"https://barttorvik.com/{_SEASON}_results.csv",
+    f"https://barttorvik.com/{_SEASON}_team_results.csv",
 ]
 
 
@@ -74,12 +74,12 @@ def _normalize_team_name(s: Any) -> str:
     return str(s).strip()
 
 
-def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
+def _to_historical_games(df: pd.DataFrame, season_year: int = 2026) -> pd.DataFrame:
     """
     Parse Barttorvik 2026_results.csv (which has no header row) into the
     historical_games schema:
 
-      date, home_team, away_team, home_score, away_score, margin, neutral_site, closing_spread
+      date, home_team, away_team, home_score, away_score, margin, neutral_site, trank_line
 
     Column semantics (0-indexed):
       0: two team names concatenated with the date digits (e.g. 'QueensWinthrop11-3')
@@ -96,7 +96,7 @@ def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
         which team is home vs away
       - use column 0 plus the favored team name and trailing date digits to recover
         the other team name
-      - derive closing_spread from the home team's perspective
+      - derive trank_line from the home team's perspective
     """
     records: list[dict[str, Any]] = []
 
@@ -180,7 +180,8 @@ def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
             fav_team = _normalize_team_name(m_spread.group("fav"))
             spread_str = m_spread.group("spread")
             try:
-                fav_spread = float(spread_str) if spread_str not in (None, "", "NaN") else pd.NA
+                # The text is "Team -6.5". Store the favorite's margin as a positive number.
+                fav_spread = abs(float(spread_str)) if spread_str not in (None, "", "NaN") else pd.NA
             except Exception:
                 fav_spread = pd.NA
         elif m_nospread:
@@ -231,8 +232,7 @@ def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
         if pd.isna(fav_spread):
             home_spread = pd.NA
         else:
-            # Store closing_spread from home team perspective: negative if
-            # home is favored, positive if away is favored.
+            # T-Rank projected line, home perspective: negative if home is favored.
             home_spread = -fav_spread if fav_is_home else fav_spread
 
         records.append(
@@ -244,7 +244,7 @@ def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
                 "away_score": away_score,
                 "margin": margin,
                 "neutral_site": 0,
-                "closing_spread": home_spread,
+                "trank_line": home_spread,
             }
         )
 
@@ -278,7 +278,7 @@ def _to_historical_games(df: pd.DataFrame) -> pd.DataFrame:
 
     # Season filter
     out["season"] = out["date"].apply(game_season_from_date)
-    out = out[out["season"] == 2026].copy()
+    out = out[out["season"] == int(season_year)].copy()
     out = out.drop(columns=["season"])
 
     # Final formatting: date as YYYY-MM-DD string.
@@ -333,12 +333,12 @@ def main() -> int:
                 f"  {r['date']}: {r['home_team']} vs {r['away_team']} "
                 f"{int(r['home_score'])}-{int(r['away_score'])} "
                 f"margin={int(r['margin'])} "
-                f"spread={r['closing_spread']}",
+                f"trank_line={r['trank_line']}",
                 flush=True,
             )
 
     if not existing.empty:
-        cols = ["date", "home_team", "away_team", "home_score", "away_score", "margin", "neutral_site", "closing_spread"]
+        cols = ["date", "home_team", "away_team", "home_score", "away_score", "margin", "neutral_site", "trank_line"]
         existing = existing[cols]
         combined = pd.concat([existing, new_games[cols]], ignore_index=True)
         combined = combined.drop_duplicates(subset=["date", "home_team", "away_team"], keep="last")

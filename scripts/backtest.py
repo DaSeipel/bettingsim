@@ -78,9 +78,9 @@ def _load_2025_games() -> pd.DataFrame:
     games = games.dropna(subset=["date", "home_team", "away_team"])
     games["season"] = games["date"].apply(lambda d: game_season_from_date(d))
     games = games[games["season"] == TEST_SEASON].copy()
-    games = games.dropna(subset=["closing_spread"])
-    games["closing_spread"] = pd.to_numeric(games["closing_spread"], errors="coerce")
-    games = games.dropna(subset=["closing_spread"])
+    games = games.dropna(subset=["trank_line"])
+    games["trank_line"] = pd.to_numeric(games["trank_line"], errors="coerce")
+    games = games.dropna(subset=["trank_line"])
     if "margin" not in games.columns and "home_score" in games.columns and "away_score" in games.columns:
         games["margin"] = games["home_score"].astype(float) - games["away_score"].astype(float)
     games = games.dropna(subset=["margin"])
@@ -88,12 +88,12 @@ def _load_2025_games() -> pd.DataFrame:
     train = pd.read_csv(TRAINING_DATA_PATH)
     train["date"] = pd.to_datetime(train["date"], errors="coerce").dt.strftime("%Y-%m-%d")
     train = train[train["season"] == TEST_SEASON].copy()
-    # Merge on date + home_team + away_team (training_data has actual_margin; we keep closing_spread from games)
+    # Merge on date + home_team + away_team (training_data has actual_margin; we keep trank_line from games)
     merge_cols = ["date", "home_team", "away_team"]
     for c in merge_cols:
         if c not in train.columns or c not in games.columns:
             return pd.DataFrame()
-    # Keep games columns: date, home_team, away_team, margin, closing_spread; add feature columns from train
+    # Keep games columns: date, home_team, away_team, margin, trank_line; add feature columns from train
     train_sub = train.drop(columns=["actual_margin"], errors="ignore")
     merged = games.merge(
         train_sub,
@@ -141,9 +141,9 @@ def _merge_closing_total(df: pd.DataFrame) -> pd.DataFrame:
     return merged[[c for c in merged.columns if not c.endswith("_y")]]
 
 
-def _edge_pts(pred_margin: float, closing_spread: float) -> float:
-    """Edge in points. closing_spread = home spread (negative = home favored). Same convention as predict_games."""
-    return pred_margin + float(closing_spread)
+def _edge_pts(pred_margin: float, trank_line: float) -> float:
+    """Edge in points. trank_line = home spread (negative = home favored). Same convention as predict_games."""
+    return pred_margin + float(trank_line)
 
 
 def _barthag_pred(row: pd.Series) -> float | None:
@@ -183,20 +183,20 @@ def _pick_side(edge: float, threshold: float) -> str | None:
     return "Home" if edge > threshold else "Away"
 
 
-def _covered_home(actual_margin: float, closing_spread: float) -> bool:
-    """True if home covered. closing_spread is home spread (e.g. -7 = home favored by 7); home covers if margin > 7."""
-    return float(actual_margin) > -float(closing_spread)
+def _covered_home(actual_margin: float, trank_line: float) -> bool:
+    """True if home covered. trank_line is home spread (e.g. -7 = home favored by 7); home covers if margin > 7."""
+    return float(actual_margin) > -float(trank_line)
 
 
-def _covered_away(actual_margin: float, closing_spread: float) -> bool:
-    """True if away covered (margin < -closing_spread)."""
-    return float(actual_margin) < -float(closing_spread)
+def _covered_away(actual_margin: float, trank_line: float) -> bool:
+    """True if away covered (margin < -trank_line)."""
+    return float(actual_margin) < -float(trank_line)
 
 
-def _won(pick: str, actual_margin: float, closing_spread: float) -> bool:
+def _won(pick: str, actual_margin: float, trank_line: float) -> bool:
     if pick == "Home":
-        return _covered_home(actual_margin, closing_spread)
-    return _covered_away(actual_margin, closing_spread)
+        return _covered_home(actual_margin, trank_line)
+    return _covered_away(actual_margin, trank_line)
 
 
 def _load_cover_prob_params() -> dict | None:
@@ -216,12 +216,12 @@ def _load_cover_prob_params() -> dict | None:
 
 def _p_cover_and_kelly_stake_pct(
     pred_margin: float,
-    closing_spread: float,
+    trank_line: float,
     pick: str,
     cover_params: dict,
 ) -> tuple[float, float]:
-    """P(our pick covers) and suggested stake % (0.5--5). edge = pred_margin - closing_spread; logistic gives P(home covers)."""
-    edge = pred_margin - float(closing_spread)
+    """P(our pick covers) and suggested stake % (0.5--5). edge = pred_margin - trank_line; logistic gives P(home covers)."""
+    edge = pred_margin - float(trank_line)
     z = cover_params["k"] * edge + cover_params["intercept"]
     try:
         p_home = 1.0 / (1.0 + math.exp(-z))
@@ -349,7 +349,7 @@ def run_backtest() -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
             date = row["date"]
             home = row["home_team"]
             away = row["away_team"]
-            spread = float(row["closing_spread"])
+            spread = float(row["trank_line"])
             actual_margin = float(row["margin"])
 
             if model_type == "barthag":
@@ -378,7 +378,7 @@ def run_backtest() -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
                 "date": date,
                 "home_team": home,
                 "away_team": away,
-                "closing_spread": spread,
+                "trank_line": spread,
                 "actual_margin": actual_margin,
                 "pred_margin": pred,
                 "edge_pts": round(edge, 2),
@@ -399,7 +399,7 @@ def run_backtest() -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
             date = row["date"]
             home = row["home_team"]
             away = row["away_team"]
-            spread = float(row["closing_spread"])
+            spread = float(row["trank_line"])
             actual_margin = float(row["margin"])
 
             pred = _xgboost_pred(row, model, feature_columns, calibration_shift)
@@ -424,7 +424,7 @@ def run_backtest() -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
                 "date": date,
                 "home_team": home,
                 "away_team": away,
-                "closing_spread": spread,
+                "trank_line": spread,
                 "actual_margin": actual_margin,
                 "pred_margin": pred,
                 "edge_pts": round(edge, 2),
@@ -480,7 +480,7 @@ def run_backtest() -> tuple[pd.DataFrame, pd.DataFrame, list[dict]]:
                 "date": date,
                 "home_team": home,
                 "away_team": away,
-                "closing_spread": np.nan,
+                "trank_line": np.nan,
                 "actual_margin": np.nan,
                 "pred_margin": pred_total,
                 "edge_pts": round(pred_total - closing_total, 2),

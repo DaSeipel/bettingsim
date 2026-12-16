@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,28 @@ def _write_quota(data: dict[str, Any]) -> None:
             json.dump(data, f, indent=2)
     except OSError as e:
         logger.warning("Could not write quota file %s: %s", path, e)
+
+
+def append_credit_log(job: str, credits_this_pull, credits_used, credits_remaining) -> None:
+    """Append one scheduled or manual Odds API run. Warn when remaining credits are under 100."""
+    path = Path(__file__).resolve().parent.parent / "data" / "cache" / "ncaab_credit_log.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new_file = not path.exists()
+    with path.open("a", encoding="utf-8") as handle:
+        if new_file:
+            handle.write("logged_at,job,credits_this_pull,credits_used,credits_remaining\n")
+        handle.write(
+            f"{datetime.now(timezone.utc).isoformat()},{job},{credits_this_pull},{credits_used},{credits_remaining}\n"
+        )
+    try:
+        remaining_n = int(credits_remaining)
+    except (TypeError, ValueError):
+        return
+    if remaining_n < 100:
+        message = f"WARNING: Odds API credits remaining {remaining_n} (under 100)."
+        logger.warning(message)
+        print(message, file=sys.stderr)
+        print(message)
 
 
 def get_quota_status() -> dict[str, Any]:

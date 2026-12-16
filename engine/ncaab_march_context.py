@@ -9,11 +9,13 @@ data/ncaab_clinched_bid.csv, data/ncaab_bubble_teams.csv.
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Optional
 
 import pandas as pd
+
+from engine.utils import ncaab_season
 
 # Conference tournament season: early March through Selection Sunday (typically 2nd Sunday of March)
 MARCH_CONTEXT_START_MONTH = 3
@@ -28,9 +30,39 @@ def _selection_sunday(year: int) -> date:
     return date(year, 3, third_sun_day)
 
 
+def title_game_date(season_year: int) -> date:
+    """Championship Monday, 22 days after that season's Selection Sunday.
+
+    Matches the played dates: 2025-04-07 and 2026-04-06.
+    """
+    return _selection_sunday(season_year) + timedelta(days=22)
+
+
+def march_madness_window(on_date: date | None = None) -> tuple[bool, int, date, date]:
+    """Return (on, season_year, selection_sunday, title_game) for the season containing on_date."""
+    on_date = on_date or date.today()
+    season_year = ncaab_season(on_date)
+    start = _selection_sunday(season_year)
+    end = title_game_date(season_year)
+    return start <= on_date <= end, season_year, start, end
+
+
+def march_madness_is_on(on_date: date | None = None, *, log: bool = False) -> bool:
+    """True only from Selection Sunday through the title game of the current season."""
+    on, season_year, start, end = march_madness_window(on_date)
+    if log:
+        state = "ON" if on else "OFF"
+        print(
+            f"March Madness mode: {state} "
+            f"(season {season_year}, {start.isoformat()} through {end.isoformat()})",
+            flush=True,
+        )
+    return on
+
+
 def is_after_selection_sunday(d: date) -> bool:
-    """True if d is on or after Selection Sunday (bracket revealed); used to auto-enable March Madness mode."""
-    return d >= _selection_sunday(d.year)
+    """True from Selection Sunday through the title game of d's NCAAB season."""
+    return march_madness_is_on(d)
 
 # Event name patterns that suggest conference tournament
 CONF_TOURNEY_PATTERNS = [

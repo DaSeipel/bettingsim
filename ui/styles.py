@@ -52,7 +52,6 @@ def inject_dashboard_styles() -> None:
         .record-breakdown {{
           color:rgba(255,255,255,.68);font-size:.82rem;margin:-.15rem 0 .55rem;
         }}
-        .shadow-count {{ color:#b39ddb;font-size:.84rem;margin:-.2rem 0 .65rem; }}
         .sport-card {{
           border-radius:10px;padding:1rem 1.05rem;margin-bottom:.8rem;
           border-left:5px solid;background:rgba(255,255,255,.055);

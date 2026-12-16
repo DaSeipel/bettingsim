@@ -11,8 +11,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from ui.cfb import cfb_pick
-from ui.config import CFB_SHADOW_MODE, active_sports, pipeline_status
+from ui.config import active_sports, pipeline_status
 from ui.record import calculate_record_summary
 
 
@@ -78,9 +77,8 @@ def _normalize_cards(
     *,
     mlb_plays: list[dict],
     ncaab_df: pd.DataFrame,
-    cfb_plays: list[dict],
     active: dict[str, bool],
-) -> tuple[list[dict], int]:
+) -> list[dict]:
     cards: list[dict] = []
     if active["MLB"]:
         for play in _today_mlb(mlb_plays):
@@ -102,7 +100,7 @@ def _normalize_cards(
             )
     if active["NCAAB"]:
         for play in _today_ncaab(ncaab_df):
-            edge = _number(play.get("Value (%)"))
+            edge_pts = _number(play.get("Edge_pts"))
             point = _number(play.get("point"))
             selection = str(play.get("Selection") or "—")
             pick = f"{selection} {point:+.1f}" if point is not None else selection
@@ -111,33 +109,16 @@ def _normalize_cards(
                     "sport": "NCAAB",
                     "matchup": str(play.get("Event") or "Matchup unavailable"),
                     "pick": pick,
-                    "edge": edge or 0.0,
-                    "edge_label": f"{edge:.1f}% edge" if edge is not None else "Edge unavailable",
-                    "probability": _number(play.get("model_prob")),
+                    "edge": abs(edge_pts) if edge_pts is not None else 0.0,
+                    "edge_label": f"{edge_pts:+.1f} pts edge" if edge_pts is not None else "Edge unavailable",
+                    "probability": None,
+                    "probability_label": "uncalibrated",
                     "time": play.get("commence_time") or play.get("Start Time"),
                     "odds": play.get("Odds"),
                     "qualifies_at_fresh": play.get("qualifies_at_fresh"),
                 }
             )
-    shadow_count = len(cfb_plays) if active["CFB"] and CFB_SHADOW_MODE else 0
-    if active["CFB"] and not CFB_SHADOW_MODE:
-        for play in cfb_plays:
-            team, line = cfb_pick(play)
-            edge = _number(play.get("edge_points"))
-            cards.append(
-                {
-                    "sport": "CFB",
-                    "matchup": str(play.get("matchup") or "Matchup unavailable"),
-                    "pick": f"{team} {line:+.1f}" if line is not None else team,
-                    "edge": edge or 0.0,
-                    "edge_label": f"{edge:.1f} pts edge" if edge is not None else "Edge unavailable",
-                    "probability": _number(play.get("cover_probability")),
-                    "time": play.get("kickoff_utc"),
-                    "odds": None,
-                    "qualifies_at_fresh": play.get("qualifies_at_fresh"),
-                }
-            )
-    return sorted(cards, key=lambda card: card["edge"], reverse=True), shadow_count
+    return sorted(cards, key=lambda card: card["edge"], reverse=True)
 
 
 def _local_game_time(raw: Any) -> str:
@@ -151,7 +132,12 @@ def _card_html(card: dict, format_american: Callable) -> str:
     probability = card.get("probability")
     if probability is not None and probability <= 1:
         probability *= 100
-    probability_label = "—" if probability is None else f"{probability:.1f}%"
+    if card.get("probability_label"):
+        probability_label = str(card["probability_label"])
+        prob_prefix = "Cover prob / Kelly"
+    else:
+        probability_label = "—" if probability is None else f"{probability:.1f}%"
+        prob_prefix = "Model probability"
     odds = card.get("odds")
     odds_label = format_american(odds) if odds is not None else "—"
     sport = html.escape(card["sport"])
@@ -161,7 +147,7 @@ def _card_html(card: dict, format_american: Callable) -> str:
         f'<div class="sport-card__matchup">{html.escape(card["matchup"])}</div>'
         f'<div class="sport-card__pick">{html.escape(card["pick"])}</div>'
         f'<div class="sport-card__edge">{html.escape(card["edge_label"])}</div>'
-        f'<div class="sport-card__meta">Model probability {probability_label} · Odds {odds_label}</div>'
+        f'<div class="sport-card__meta">{prob_prefix} {html.escape(probability_label)} · Odds {odds_label}</div>'
         f'</div>'
     )
 
@@ -179,8 +165,6 @@ def render_today(
     mlb_plays: list[dict],
     mlb_meta: dict,
     ncaab_meta: dict,
-    cfb_plays: list[dict],
-    cfb_meta: dict,
     history: pd.DataFrame,
     format_american: Callable,
     profit_for_result: Callable[[Any, str, float], float],
@@ -189,7 +173,7 @@ def render_today(
 ) -> None:
     now = datetime.now(timezone.utc)
     active = active_sports()
-    caches = {"CFB": cfb_meta, "MLB": mlb_meta, "NCAAB": ncaab_meta}
+    caches = {"MLB": mlb_meta, "NCAAB": ncaab_meta}
     statuses = {
         sport: pipeline_status(sport, cache=caches[sport], now=now)
         for sport in active
@@ -198,10 +182,9 @@ def render_today(
         sport: is_active and statuses[sport] == "fresh"
         for sport, is_active in active.items()
     }
-    cards, shadow_count = _normalize_cards(
+    cards = _normalize_cards(
         mlb_plays=mlb_plays,
         ncaab_df=value_plays_df,
-        cfb_plays=cfb_plays,
         active=renderable,
     )
     performance = calculate_record_summary(
@@ -265,7 +248,6 @@ def render_today(
     odds_candidates = [
         mlb_meta.get("odds_captured_at"),
         ncaab_meta.get("odds_captured_at"),
-        cfb_meta.get("odds_captured_at"),
     ]
     parsed_candidates = [(raw, _timestamp(raw)) for raw in odds_candidates]
     parsed_candidates = [(raw, parsed) for raw, parsed in parsed_candidates if parsed is not None]
@@ -310,11 +292,6 @@ def render_today(
                 _pipeline_notice(sport),
                 unsafe_allow_html=True,
             )
-    if shadow_count:
-        st.markdown(
-            f'<div class="shadow-count">CFB: {shadow_count} shadow plays logged (not bet)</div>',
-            unsafe_allow_html=True,
-        )
     if not cards and any_fresh:
         st.markdown('<div class="empty-line">No qualifying plays today.</div>', unsafe_allow_html=True)
     elif cards:

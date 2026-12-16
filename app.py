@@ -58,7 +58,12 @@ from engine.clv_tracker import (
 )
 from engine.play_history import archive_value_plays, delete_play, load_play_history, update_play_result
 from engine.auto_result_job import run_auto_result
-from engine.ncaab_march_context import add_ncaab_march_context_to_df, is_after_selection_sunday
+from engine.ncaab_march_context import (
+    add_ncaab_march_context_to_df,
+    is_after_selection_sunday,
+    march_madness_is_on,
+    march_madness_window,
+)
 from engine.betting_models import (
     load_feature_matrix_for_inference,
     get_feature_row_for_game,
@@ -72,10 +77,9 @@ from engine.betting_models import (
     consensus_totals,
     consensus_moneyline,
 )
-from ui.cfb import inject_cfb_styles, load_cfb_value_plays, render_cfb_plays_tab
 from ui.config import load_pipeline_cache, sport_is_in_season
 from ui.plays import render_mlb_plays_tab, render_ncaab_plays_tab
-from ui.record import render_cfb_record, render_overall_record
+from ui.record import render_ncaab_record, render_overall_record
 from ui.styles import inject_dashboard_styles
 from ui.today import render_today
 
@@ -105,7 +109,6 @@ ENABLE_SCHEDULER = False
 ENABLE_STARTUP_THREAD = False
 
 inject_dashboard_styles()
-inject_cfb_styles()
 
 # Human-readable market labels (replaces h2h, spreads, totals in UI)
 MARKET_LABELS = {"h2h": "Winner", "spreads": "Spread", "totals": "Over/Under", "moneyline": "Moneyline"}
@@ -1637,12 +1640,25 @@ include_high_risk_odds = st.sidebar.checkbox(
     help="By default, odds greater than +500 are excluded from Best Value (flagged as High Risk).",
 )
 
-# March Madness mode: tournament-eligible NCAAB only, 5% min edge, Tournament Context badge for top seeds
+# March Madness mode: only from this season's Selection Sunday through the title game.
+_mm_on, _mm_season, _mm_start, _mm_end = march_madness_window(date.today())
+if not _mm_on:
+    st.session_state["march_madness_mode"] = False
+elif "march_madness_mode" not in st.session_state:
+    st.session_state["march_madness_mode"] = True
+march_madness_is_on(date.today(), log=True)
 march_madness_mode = st.sidebar.checkbox(
     "March Madness mode",
-    value=is_after_selection_sunday(date.today()),
-    help="Filter NCAAB to tournament-eligible teams only, 5% min edge, and show Tournament Context badge for top-25 seeds. Auto-on after Selection Sunday.",
+    help=(
+        "On only from Selection Sunday through the title game of the current season. "
+        "Filters NCAAB to a 5% minimum edge."
+    ),
     key="march_madness_mode",
+    disabled=not _mm_on,
+)
+st.sidebar.caption(
+    f"March Madness mode: {'ON' if march_madness_mode else 'OFF'} "
+    f"(season {_mm_season}, {_mm_start.isoformat()} through {_mm_end.isoformat()})"
 )
 
 # Status: last NCAAB snapshot and last retrain (from log files)
@@ -2434,8 +2450,6 @@ def _mark_results_sport_selection_mask(sport_series: pd.Series, allowed_sports: 
     m = pd.Series(False, index=sport_series.index)
     if "MLB" in allowed:
         m |= u == "MLB"
-    if "CFB" in allowed:
-        m |= u == "CFB"
     if "NCAAB" in allowed:
         m |= u.str.startswith("NCAAB")
     return m
@@ -2526,6 +2540,8 @@ def _load_historical_betting_performance_all() -> pd.DataFrame:
         return pd.DataFrame()
     if df.empty or "Date" not in df.columns:
         return df
+    if "build_status" in df.columns:
+        df = df[df["build_status"].astype(str) != "invalid_nan_features"]
     return df.copy()
 
 
@@ -2610,8 +2626,9 @@ def _load_latest_odds_slate() -> pd.DataFrame:
 
 
 def _load_team_stats_2026() -> pd.DataFrame:
-    """Load data/ncaab/team_stats_2026.csv. Returns empty DataFrame if missing."""
-    path = _APP_ROOT / "data" / "ncaab" / "team_stats_2026.csv"
+    """Load the current season's Barttorvik file (October or later -> next season year)."""
+    from engine.utils import ncaab_season
+    path = _APP_ROOT / "data" / "ncaab" / f"team_stats_{ncaab_season()}.csv"
     if not path.exists():
         return pd.DataFrame()
     try:
@@ -2859,6 +2876,8 @@ def _load_historical_betting_performance() -> pd.DataFrame:
         return pd.DataFrame()
     if df.empty or "Date" not in df.columns:
         return df
+    if "build_status" in df.columns:
+        df = df[df["build_status"].astype(str) != "invalid_nan_features"]
     today_iso = f"{HISTORICAL_PICKS_YEAR}-{date.today().strftime('%m-%d')}"
     normalized = df["Date"].astype(str).apply(_normalize_date_to_iso)
     return df[normalized == today_iso].copy()
@@ -3144,32 +3163,13 @@ if not STRIP_DOWN_MODE and not st.session_state.get(_archive_key):
         _req = ["League", "Event", "Selection", "Market", "Odds", "Value (%)", "model_prob", "home_team", "away_team"]
         if not value_plays_df.empty and all(c in value_plays_df.columns for c in _req):
             _to_archive = value_plays_df.copy()
+            if "League" in _to_archive.columns:
+                _league = _to_archive["League"].astype(str).str.upper()
+                _to_archive = _to_archive[~_league.str.startswith("NCAAB")]
             _to_archive = _to_archive.sort_values("Value (%)", ascending=False)
             if not _to_archive.empty:
                 archive_value_plays(_to_archive, as_of_date=date.today())
-        _potd_rows = []
-        for _label in ("NCAAB Pick 1", "NCAAB Pick 2"):
-            _p = potd_picks.get(_label)
-            if not _p or not isinstance(_p, dict):
-                continue
-            _potd_rows.append({
-                "League": _label,
-                "Event": _p.get("Event", ""),
-                "Selection": _p.get("Selection", ""),
-                "Market": _p.get("Market", "Spread"),
-                "Odds": _p.get("Odds") if _p.get("Odds") is not None else -110,
-                "Value (%)": _p.get("Value (%)", 0),
-                "point": _p.get("point"),
-                "Recommended Stake": _p.get("Recommended Stake"),
-                "home_team": _p.get("home_team", "—"),
-                "away_team": _p.get("away_team", "—"),
-                "commence_time": _p.get("commence_time") or _p.get("archive_commence_time", ""),
-                "model_prob": _p.get("model_prob", 0.5),
-                "confidence_tier": _p.get("confidence_tier", "Medium"),
-                "reasoning_summary": _p.get("reason") or _p.get("reasoning_summary"),
-            })
-        if _potd_rows:
-            archive_value_plays(pd.DataFrame(_potd_rows), as_of_date=date.today())
+        # NCAAB shadow plays are written by the 11:00 locking predict, not from this page.
         st.session_state[_archive_key] = True
     except Exception:
         pass
@@ -3385,15 +3385,14 @@ if _unresolved_stale > 0:
 # Four stable top-level destinations; live/history/tool details sit one level down.
 tab_today, tab_plays, tab_record, tab_tools = st.tabs(["TODAY", "PLAYS", "RECORD", "TOOLS"])
 with tab_plays:
-    tab_cfb, tab_mlb, tab_ncaab = st.tabs(["CFB", "MLB", "NCAAB"])
+    tab_mlb, tab_ncaab = st.tabs(["MLB", "NCAAB"])
 with tab_record:
-    tab_overall, tab_cfb_record, tab_mlb_record, tab_play_history, tab_mark_results = st.tabs(
-        ["Overall", "CFB", "MLB", "NCAAB", "Mark Results"]
+    tab_overall, tab_mlb_record, tab_play_history, tab_mark_results = st.tabs(
+        ["Overall", "MLB", "NCAAB", "Mark Results"]
     )
 with tab_tools:
     tab_manual_odds, tab_game_lookup = st.tabs(["Manual Odds", "Game Lookup"])
 
-_cfb_plays, _cfb_diagnostics = load_cfb_value_plays()
 _mlb_today_df, _mlb_today_raw = _load_mlb_value_plays_for_today()
 if not _mlb_today_df.empty and "market" in _mlb_today_df.columns:
     _mlb_market = _mlb_today_df["market"].astype(str).str.strip().str.lower()
@@ -3405,7 +3404,6 @@ if not _mlb_today_df.empty and "market" in _mlb_today_df.columns:
     ]
 _mlb_cache_meta = load_pipeline_cache("MLB")
 _ncaab_cache_meta = load_pipeline_cache("NCAAB")
-_cfb_cache_meta = load_pipeline_cache("CFB")
 
 with tab_today:
     render_today(
@@ -3413,17 +3411,12 @@ with tab_today:
         mlb_plays=_mlb_today_raw,
         mlb_meta=_mlb_cache_meta,
         ncaab_meta=_ncaab_cache_meta,
-        cfb_plays=_cfb_plays,
-        cfb_meta=_cfb_cache_meta,
         history=_ph_all,
         format_american=format_american,
         profit_for_result=_flat_bet_profit_usd,
         unresolved_stale=_unresolved_stale,
         pipeline_error=st.session_state.get("value_plays_pipeline_error"),
     )
-
-with tab_cfb:
-    render_cfb_plays_tab(_cfb_plays)
 
 with tab_ncaab:
     render_ncaab_plays_tab(
@@ -3455,9 +3448,6 @@ with tab_mlb:
 
 with tab_overall:
     render_overall_record(_ph_all, profit_for_result=_flat_bet_profit_usd)
-
-with tab_cfb_record:
-    render_cfb_record(_ph_all, profit_for_result=_flat_bet_profit_usd)
 
 # Legacy tab bodies remain below for record-keeping, results, and tools. The three
 # replaced plays/overview bodies stay disabled until their helpers are removed.
@@ -4036,7 +4026,7 @@ with tab_mark_results:
     st.markdown('<span id="mark-results-section"></span>', unsafe_allow_html=True)
     st.subheader("Mark Results")
     st.caption(
-        "Mark Win / Loss / Push for **CFB**, **NCAAB**, and **MLB** plays with **Pending** results only (ignores slate date). "
+        "Mark Win / Loss / Push for **NCAAB** and **MLB** plays with **Pending** results only (ignores slate date). "
         "Includes pending plays through today so same-day MLB finals can be logged immediately."
     )
     _mr_ag_ok = st.session_state.pop("mr_autograde_banner", None)
@@ -4088,7 +4078,7 @@ with tab_mark_results:
     with _mr_ctrl_left:
         st.multiselect(
             "Show pending plays for sport(s)",
-            options=["CFB", "MLB", "NCAAB"],
+            options=["MLB", "NCAAB"],
             key="mr_pending_sports",
             help="Filter which sports appear below. Default hides off-season NCAAB until you include it.",
         )
@@ -4111,7 +4101,6 @@ with tab_mark_results:
         _mr_history = _mr_history[
             _mr_sport_u.str.startswith("NCAAB")
             | (_mr_sport_u == "MLB")
-            | (_mr_sport_u == "CFB")
         ]
         _mr_history["result_clean"] = _mr_history["result"].apply(
             lambda x: str(x).strip().upper() if x is not None and not pd.isna(x) else None
@@ -4286,388 +4275,7 @@ with tab_mark_results:
         st.info("No past plays in the last 90 days to mark. Plays from yesterday and earlier appear here once they are archived.")
 
 with tab_play_history:
-    st.subheader("NCAAB Record")
-    _record_view = st.radio("View", ["All Picks", "Regular Season", "March Madness"], horizontal=True, label_visibility="collapsed")
-    st.caption("NCAAB daily picks & NCAA Tournament value plays (last 30 days).")
-    _from = date.today() - timedelta(days=30)
-    # Load fresh from DB on every render (no cache) so Mark Results / Delete updates appear immediately
-    _history = load_play_history(from_date=_from, to_date=date.today())
-    if not _history.empty:
-        _history = _history.copy()
-        _history["result_clean"] = _history["result"].apply(
-            lambda x: str(x).strip().upper() if x is not None and not pd.isna(x) else None
-        )
-
-        def _canonical_matchup_key(row: pd.Series) -> str:
-            d = row["date_generated"]
-            s = row["sport"]
-            h = str(row["home_team"] or "").strip()
-            a = str(row["away_team"] or "").strip()
-            bt = str(row["bet_type"] or "").strip().lower()
-            side = str(row["recommended_side"] or "").strip()
-            line = row.get("spread_or_total")
-            if bt == "spread" and line is not None and not pd.isna(line) and line != -999:
-                try:
-                    line_f = float(line)
-                    is_away_side = side.lower() == a.lower()
-                    home_spread = -line_f if is_away_side else line_f
-                    return f"{d}|{s}|{h}|{a}|Spread|{home_spread:.2f}"
-                except (TypeError, ValueError):
-                    pass
-            return f"{d}|{s}|{h}|{a}|{bt}|{side}"
-        _history["_matchup_key"] = _history.apply(_canonical_matchup_key, axis=1)
-        _history = _history.drop_duplicates(subset=["_matchup_key"], keep="last")
-        _sport_col = _history["sport"].astype(str).str.strip()
-
-        _potd_picks = _history.loc[_history.groupby(["date_generated", "sport"])["my_edge_pct"].idxmax()].reset_index(drop=True)
-        _potd_picks = _potd_picks[_potd_picks["sport"].astype(str).str.strip().isin(("NCAAB Pick 1", "NCAAB Pick 2"))]
-        _tourney_picks = _history[_sport_col == "NCAAB Tournament"].copy()
-
-        if _record_view == "Regular Season":
-            top_per_day = _potd_picks
-        elif _record_view == "March Madness":
-            top_per_day = _tourney_picks
-        else:
-            top_per_day = pd.concat([_potd_picks, _tourney_picks]).sort_values("date_generated", ascending=False).reset_index(drop=True)
-
-        _all_ncaab = _history[_history["result_clean"].notna() & _history["sport"].astype(str).str.strip().str.upper().str.startswith("NCAAB")]
-        if _record_view == "March Madness":
-            resolved = _all_ncaab[_all_ncaab["sport"].astype(str).str.strip() == "NCAAB Tournament"]
-        elif _record_view == "Regular Season":
-            resolved = _all_ncaab[_all_ncaab["sport"].astype(str).str.strip() != "NCAAB Tournament"]
-        else:
-            resolved = _all_ncaab
-        resolved_potd = top_per_day[top_per_day["result_clean"].notna()]
-
-        def _roi_and_units(df: pd.DataFrame) -> tuple[float, float, float, float, float]:
-            if df.empty:
-                return 0.0, 0.0, 0, 0, 0, 0.0
-            stake_vals = pd.to_numeric(df["recommended_stake"], errors="coerce").fillna(0)
-            staked = float(stake_vals.sum())
-            staked = 0.0 if staked == 0 else staked
-            payout_vals = pd.to_numeric(df["actual_payout"], errors="coerce").fillna(0)
-            payout = float(payout_vals.sum())
-            roi = (payout / staked * 100) if staked else 0.0
-            units = 0.0
-            for _, r in df.iterrows():
-                s, pa = r.get("recommended_stake"), r.get("actual_payout")
-                try:
-                    s_f = float(pd.to_numeric(s, errors="coerce") or 0)
-                    if s_f == 0 or pa is None or pd.isna(pa):
-                        continue
-                    pa_f = float(pd.to_numeric(pa, errors="coerce"))
-                    if not pd.isna(pa_f):
-                        units += pa_f / s_f
-                except (TypeError, ValueError):
-                    pass
-            w = (df["result_clean"] == "W").sum()
-            l = (df["result_clean"] == "L").sum()
-            p = (df["result_clean"] == "P").sum()
-            win_rate = (w / (w + l) * 100) if (w + l) > 0 else 0.0
-            return roi, units, w, l, p, win_rate
-
-        roi_pct, profit_units, w, l, p, win_rate = _roi_and_units(resolved)
-        roi_potd, profit_units_potd, w_potd, l_potd, p_potd, win_rate_potd = _roi_and_units(resolved_potd)
-        st.markdown("""
-        <style>
-        .ph-kpi-hero { text-align: center; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
-        .ph-kpi-record { font-size: 3.25rem; font-weight: 900; letter-spacing: 0.04em; line-height: 1.2; }
-        .ph-kpi-record .ph-w { color: #4caf50; }
-        .ph-kpi-record .ph-l { color: #f44336; }
-        .ph-kpi-record .ph-p { color: #9e9e9e; }
-        .ph-kpi-second { text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-bottom: 1.25rem; font-size: 1.35rem; font-weight: 700; }
-        .ph-kpi-second .ph-roi { font-size: 1.5rem; }
-        .ph-kpi-second .ph-roi--pos { color: #4caf50; }
-        .ph-kpi-second .ph-roi--neg { color: #f44336; }
-        .ph-kpi-second .ph-roi--zero { color: rgba(255,255,255,0.8); }
-        .ph-kpi-breakdown { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; margin-top: 0.75rem; padding: 0.75rem 1.5rem; background: rgba(255,255,255,0.05); border-radius: 10px; font-size: 0.95rem; }
-        .ph-kpi-breakdown-row { display: flex; align-items: center; justify-content: center; gap: 0.75rem; width: 100%; }
-        .ph-kpi-breakdown-label { color: rgba(255,255,255,0.7); font-size: 0.85rem; min-width: 7rem; text-align: right; }
-        .ph-kpi-breakdown-record { font-weight: 700; }
-        .ph-kpi-breakdown span { color: rgba(255,255,255,0.85); }
-        .ph-kpi-breakdown strong { color: #fafafa; }
-        .ph-feed-card { border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; border-left: 5px solid; box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
-        .ph-feed-card--pending { border-left-color: #78909c; background: rgba(96,125,139,0.12); }
-        .ph-feed-card--win { border-left-color: #2e7d32; background: rgba(46,125,50,0.22); }
-        .ph-feed-card--loss { border-left-color: #c62828; background: rgba(198,40,40,0.22); }
-        .ph-feed-card--push { border-left-color: #616161; background: rgba(97,97,97,0.22); }
-        .ph-feed-date { font-size: 0.8rem; color: rgba(255,255,255,0.65); margin-bottom: 0.35rem; }
-        .ph-feed-matchup { font-size: 1.1rem; font-weight: 700; color: #fafafa; margin-bottom: 0.4rem; }
-        .ph-feed-meta { font-size: 0.9rem; color: rgba(255,255,255,0.85); margin-bottom: 0.6rem; }
-        .ph-feed-badge { display: inline-block; font-size: 1.4rem; font-weight: 800; padding: 0.35rem 0.75rem; border-radius: 8px; letter-spacing: 0.05em; }
-        .ph-feed-badge--win { background: #2e7d32; color: #fff; }
-        .ph-feed-badge--loss { background: #c62828; color: #fff; }
-        .ph-feed-badge--push { background: #616161; color: #fff; }
-        .ph-feed-badge--pending { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.7); }
-        .ph-feed-empty { border: 1px dashed rgba(255,255,255,0.25); border-radius: 12px; padding: 1.25rem; color: rgba(255,255,255,0.5); font-size: 0.9rem; text-align: center; }
-        /* Equal width for Win / Loss / Push buttons under each feed card */
-        div:has(.ph-feed-card) + div .stButton button { min-width: 5.5rem; box-sizing: border-box; }
-        </style>
-        """, unsafe_allow_html=True)
-        roi_class = "ph-roi--pos" if roi_pct > 0 else ("ph-roi--neg" if roi_pct < 0 else "ph-roi--zero")
-        roi_sign = "+" if roi_pct > 0 else ""
-        units_sign = "+" if profit_units > 0 else ""
-        st.markdown(
-            f'<div class="ph-kpi-hero">'
-            f'<div class="ph-kpi-record"><span class="ph-w">{int(w)}</span>–<span class="ph-l">{int(l)}</span>–<span class="ph-p">{int(p)}</span></div>'
-            f'<div class="ph-kpi-second">'
-            f'<span class="ph-roi {roi_class}">{roi_sign}{roi_pct:.1f}% Total ROI</span>'
-            f'<span>{units_sign}{profit_units:.2f} units</span>'
-            f'<span>{win_rate:.0f}% win rate</span>'
-            f'</div>'
-            f'<div class="ph-kpi-breakdown">'
-            f'<div class="ph-kpi-breakdown-row"><span class="ph-kpi-breakdown-label">Play of the Day</span><span class="ph-kpi-breakdown-record"><span class="ph-w">{int(w_potd)}</span>–<span class="ph-l">{int(l_potd)}</span>–<span class="ph-p">{int(p_potd)}</span></span></div>'
-            f'<div class="ph-kpi-breakdown-row"><span class="ph-kpi-breakdown-label">All value plays</span><span class="ph-kpi-breakdown-record"><span class="ph-w">{int(w)}</span>–<span class="ph-l">{int(l)}</span>–<span class="ph-p">{int(p)}</span></span></div>'
-            f'</div></div>',
-            unsafe_allow_html=True,
-        )
-
-        # ── Quick-entry results form ──
-        _pending = _history[_history["result_clean"].isna() & _history["sport"].astype(str).str.strip().str.upper().str.startswith("NCAAB")]
-        if not _pending.empty:
-            _pending = _pending.drop_duplicates(subset=["play_id"]).sort_values(["date_generated", "play_id"], ascending=[False, False])
-
-            def _fmt_pending(r):
-                d = pd.to_datetime(r["date_generated"]).strftime("%b %d")
-                a = str(r.get("away_team", "")).strip()
-                h = str(r.get("home_team", "")).strip()
-                side = str(r.get("recommended_side", "")).strip()
-                line = r.get("spread_or_total")
-                line_str = f" {float(line):+.1f}" if line is not None and not pd.isna(line) and line != -999 else ""
-                tag = " [T]" if str(r.get("sport", "")).strip() == "NCAAB Tournament" else ""
-                return f"{d} | {a} @ {h} | {side}{line_str}{tag}"
-
-            _pending_options = {_fmt_pending(row): int(row["play_id"]) for _, row in _pending.iterrows()}
-
-            with st.expander("Mark Results", expanded=bool(len(_pending_options) > 0)):
-                _sel = st.selectbox("Pending picks", list(_pending_options.keys()), label_visibility="collapsed")
-                if _sel:
-                    _sel_pid = _pending_options[_sel]
-                    _sel_row = _pending[_pending["play_id"] == _sel_pid].iloc[0]
-                    c_w, c_l, c_p, _ = st.columns([1, 1, 1, 3])
-                    with c_w:
-                        if st.button("Win", key="qr_w", type="primary"):
-                            update_play_result(_sel_pid, "W")
-                            _sync_result_to_historical_csv(
-                                _sel_row["date_generated"], _sel_row["home_team"], _sel_row["away_team"], "W"
-                            )
-                            _load_play_history_cached.clear()
-                            st.rerun()
-                    with c_l:
-                        if st.button("Loss", key="qr_l"):
-                            update_play_result(_sel_pid, "L")
-                            _sync_result_to_historical_csv(
-                                _sel_row["date_generated"], _sel_row["home_team"], _sel_row["away_team"], "L"
-                            )
-                            _load_play_history_cached.clear()
-                            st.rerun()
-                    with c_p:
-                        if st.button("Push", key="qr_p"):
-                            update_play_result(_sel_pid, "P")
-                            _sync_result_to_historical_csv(
-                                _sel_row["date_generated"], _sel_row["home_team"], _sel_row["away_team"], "P"
-                            )
-                            _load_play_history_cached.clear()
-                            st.rerun()
-
-        # Monthly performance chart: W-L by date (green wins, red losses)
-        if not resolved.empty and "date_generated" in resolved.columns:
-            def _daily_wl(g):
-                return pd.Series({
-                    "Wins": (g["result_clean"] == "W").sum(),
-                    "Losses": (g["result_clean"] == "L").sum(),
-                })
-            daily = resolved.groupby("date_generated").apply(_daily_wl).reset_index()
-            daily["date_generated"] = pd.to_datetime(daily["date_generated"])
-            daily = daily.sort_values("date_generated")
-            # Limit to last 30 days for readability
-            cutoff = date.today() - timedelta(days=30)
-            daily = daily[daily["date_generated"].dt.date >= cutoff]
-            if not daily.empty:
-                st.subheader("Performance by Date")
-                fig = go.Figure()
-                fig.add_trace(
-                    go.Bar(
-                        x=daily["date_generated"].dt.strftime("%b %d"),
-                        y=daily["Wins"],
-                        name="Wins",
-                        marker_color="#4caf50",
-                    )
-                )
-                fig.add_trace(
-                    go.Bar(
-                        x=daily["date_generated"].dt.strftime("%b %d"),
-                        y=daily["Losses"],
-                        name="Losses",
-                        marker_color="#f44336",
-                    )
-                )
-                fig.update_layout(
-                    barmode="group",
-                    xaxis_title="Date",
-                    yaxis_title="Count",
-                    margin=dict(t=20, b=40, l=50, r=20),
-                    height=280,
-                    showlegend=True,
-                    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="center", x=0.5),
-                    paper_bgcolor="rgba(0,0,0,0)",
-                    plot_bgcolor="rgba(255,255,255,0.05)",
-                    font=dict(color="rgba(255,255,255,0.9)", size=12),
-                    xaxis=dict(gridcolor="rgba(255,255,255,0.1)"),
-                    yaxis=dict(gridcolor="rgba(255,255,255,0.1)"),
-                )
-                st.plotly_chart(fig, use_container_width=True)
-
-        def _bet_str(r: pd.Series) -> str:
-            bt = str(r.get("bet_type", ""))
-            side = str(r.get("recommended_side", "")).strip()
-            line = r.get("spread_or_total")
-            home, away = str(r.get("home_team", "")).strip(), str(r.get("away_team", "")).strip()
-            if line is None or pd.isna(line) or line == -999:
-                return f"{bt} · {side}".strip()
-            line = float(line)
-            if "Over" in bt or "Under" in bt or "total" in bt.lower():
-                return f"{bt} · {side} {line:.1f}".strip()
-            # Spread: show picked team and that team's line (e.g. Pennsylvania +9.5)
-            if "Spread" in bt or "spread" in bt.lower():
-                def _ph_side_matches(s: str, team: str) -> bool:
-                    if not s or not team:
-                        return False
-                    return s.lower() == team.lower() or s.lower() in team.lower() or team.lower() in s.lower()
-                if _ph_side_matches(side, home):
-                    display_line = line
-                    team = away if display_line > 0 else home
-                elif _ph_side_matches(side, away):
-                    team, display_line = away, (-line if line < 0 else line)
-                elif side.lower() in ("home", "away"):
-                    team = home if side.lower() == "home" else away
-                    display_line = (-line if side.lower() == "away" and line < 0 else line)
-                else:
-                    team, display_line = side, line
-                if display_line > 0 and away and _ph_side_matches(team, home):
-                    team, display_line = away, display_line
-                if display_line < 0 and home and _ph_side_matches(team, away) and side.lower() == "home" and line > 0:
-                    team, display_line = home, line
-                return f"{bt} · {team} {display_line:+.1f}".strip()
-            return f"{bt} · {side} {line:+.1f}".strip()
-
-        def _render_pick_card(row, sport_label, _history_ref):
-            """Render a single pick card with result badge and action buttons."""
-            result = row.get("result_clean")
-            is_tourney = str(row.get("sport", "")).strip() == "NCAAB Tournament"
-            card_class = "ph-feed-card--pending"
-            if result == "W":
-                card_class = "ph-feed-card--win"
-            elif result == "L":
-                card_class = "ph-feed-card--loss"
-            elif result == "P":
-                card_class = "ph-feed-card--push"
-            matchup = f"{row.get('away_team', '')} @ {row.get('home_team', '')}"
-            bet_str = _bet_str(row)
-            edge_str = f"{float(row.get('my_edge_pct', 0)):.1f}%"
-            odds_str = format_american(row.get("market_odds_at_time", 0))
-            tag_html = ' <span style="background:#ff6f00;color:#fff;font-size:0.65rem;padding:2px 6px;border-radius:4px;font-weight:700;vertical-align:middle;margin-left:4px;">MARCH MADNESS</span>' if is_tourney else ""
-            if result == "W":
-                badge = '<span class="ph-feed-badge ph-feed-badge--win">WIN</span>'
-            elif result == "L":
-                badge = '<span class="ph-feed-badge ph-feed-badge--loss">LOSS</span>'
-            elif result == "P":
-                badge = '<span class="ph-feed-badge ph-feed-badge--push">PUSH</span>'
-            else:
-                badge = '<span class="ph-feed-badge ph-feed-badge--pending">—</span>'
-            d_display = pd.to_datetime(row.get("date_generated", "")).strftime("%a, %b %d") if row.get("date_generated") else ""
-            st.markdown(
-                f'<div class="ph-feed-card {card_class}">'
-                f'<div class="ph-feed-date">{_html_escape(d_display)} · {sport_label}{tag_html}</div>'
-                f'<div class="ph-feed-matchup">{_html_escape(matchup)}</div>'
-                f'<div class="ph-feed-meta">{_html_escape(bet_str)} · Edge {edge_str} · Odds {odds_str}</div>'
-                f'<div>{badge}</div></div>',
-                unsafe_allow_html=True,
-            )
-            mk = row.get("_matchup_key", "")
-            pids_in_group = _history_ref.loc[_history_ref["_matchup_key"] == mk, "play_id"].astype(int).tolist() if mk else [int(row.get("play_id", 0))]
-            if result is None or pd.isna(result):
-                c1, c2, c3, _gap, c4, _ = st.columns([1, 1, 1, 1.5, 0.7, 1.8])
-                with c1:
-                    if st.button("Win", key=f"ph_w_{row.get('play_id')}_{sport_label}", help="Mark win"):
-                        for _pid in pids_in_group:
-                            update_play_result(_pid, "W")
-                        _load_play_history_cached.clear()
-                        st.rerun()
-                with c2:
-                    if st.button("Loss", key=f"ph_l_{row.get('play_id')}_{sport_label}", help="Mark loss"):
-                        for _pid in pids_in_group:
-                            update_play_result(_pid, "L")
-                        _load_play_history_cached.clear()
-                        st.rerun()
-                with c3:
-                    if st.button("Push", key=f"ph_p_{row.get('play_id')}_{sport_label}", help="Mark push"):
-                        for _pid in pids_in_group:
-                            update_play_result(_pid, "P")
-                        _load_play_history_cached.clear()
-                        st.rerun()
-                with c4:
-                    if st.button("Del", key=f"ph_del_{row.get('play_id')}_{sport_label}", help="Delete this play"):
-                        first_row_data = None
-                        for _pid in pids_in_group:
-                            deleted = delete_play(_pid)
-                            if deleted and first_row_data is None:
-                                first_row_data = deleted
-                        if first_row_data:
-                            _remove_play_from_historical_csv(
-                                first_row_data["date_generated"],
-                                first_row_data["home_team"],
-                                first_row_data["away_team"],
-                            )
-                        _load_play_history_cached.clear()
-                        st.rerun()
-            else:
-                _, c_del, _ = st.columns([5, 1, 0.5])
-                with c_del:
-                    if st.button("Delete", key=f"ph_del_{row.get('play_id')}_{sport_label}", help="Remove this play and update record"):
-                        first_row_data = None
-                        for _pid in pids_in_group:
-                            deleted = delete_play(_pid)
-                            if deleted and first_row_data is None:
-                                first_row_data = deleted
-                        if first_row_data:
-                            _remove_play_from_historical_csv(
-                                first_row_data["date_generated"],
-                                first_row_data["home_team"],
-                                first_row_data["away_team"],
-                            )
-                        _load_play_history_cached.clear()
-                        st.rerun()
-
-        dates_desc = sorted(top_per_day["date_generated"].unique(), reverse=True)
-        for d in dates_desc:
-            day_rows = top_per_day[top_per_day["date_generated"] == d]
-            _day_sport = day_rows["sport"].astype(str).str.strip()
-            pick1_row = day_rows[_day_sport == "NCAAB Pick 1"]
-            pick2_row = day_rows[_day_sport == "NCAAB Pick 2"]
-            tourney_rows = day_rows[_day_sport == "NCAAB Tournament"]
-
-            if not pick1_row.empty or not pick2_row.empty:
-                col_p1, col_p2 = st.columns(2)
-                for col, sport_label, row_df in [(col_p1, "NCAAB Pick 1", pick1_row), (col_p2, "NCAAB Pick 2", pick2_row)]:
-                    with col:
-                        if row_df.empty:
-                            date_display = pd.to_datetime(d).strftime("%a, %b %d") if hasattr(pd.to_datetime(d), "strftime") else str(d)
-                            st.markdown(f'<div class="ph-feed-empty">{sport_label}: No pick</div>', unsafe_allow_html=True)
-                            continue
-                        _render_pick_card(row_df.iloc[0], sport_label, _history)
-
-            if not tourney_rows.empty:
-                tourney_list = tourney_rows.sort_values("my_edge_pct", ascending=False).reset_index(drop=True)
-                for i in range(0, len(tourney_list), 2):
-                    cols = st.columns(2)
-                    for j, col in enumerate(cols):
-                        idx = i + j
-                        if idx < len(tourney_list):
-                            with col:
-                                _render_pick_card(tourney_list.iloc[idx], "NCAA Tournament", _history)
-    else:
-        st.info("No archived plays yet. Plays are saved when you load the dashboard (and at 9am ET). Open the app before games to capture today's top picks.")
+    render_ncaab_record(clear_history_cache=_load_play_history_cached.clear)
 
 with tab_manual_odds:
     st.subheader("Manual Odds")

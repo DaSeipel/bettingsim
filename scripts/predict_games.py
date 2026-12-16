@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """
-Load the most recent NCAAB odds CSV from data/odds/, fuzzy-match team names to the team stats
-database, and run spread + totals predictions. No fixed filename: always uses the latest file
-in data/odds/ by modification time.
+Predict today's NCAAB slate in shadow mode.
+
+Reads data/odds/live_ncaab_odds.json when its games_date_et is today (ET).
+A manual CSV named for today is the fallback. Any other date is refused.
+Team names join only through data/ncaab/team_name_map.csv. Unmatched teams are skipped.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -31,11 +34,60 @@ NCAAB_TOTALS_MODEL_PATH = MODELS_DIR / "xgboost_totals_ncaab.pkl"
 TOTALS_EDGE_THRESHOLD = 5.0  # Totals markets are tighter; need larger edge for meaningful value play
 # When False, totals picks are not written to the cache (hidden on dashboard pending further model calibration).
 SHOW_TOTALS_PICKS = False
-CURRENT_FORM_PATH = NCAAB_DIR / "current_form_2026.csv"
+from engine.ncaab_ratings import EFFICIENCY_COLS, FEATURE_COLUMNS, shrink_value
+from engine.utils import ncaab_season
+
+NCAAB_SEASON = ncaab_season()
+CURRENT_FORM_PATH = NCAAB_DIR / f"current_form_{NCAAB_SEASON}.csv"
+TEAM_STATS_PATH = NCAAB_DIR / f"team_stats_{NCAAB_SEASON}.csv"
+LIVE_ODDS_PATH = ODDS_DIR / "live_ncaab_odds.json"
+LOCK_PATH = APP_ROOT / "data" / "cache" / "ncaab_picks_lock.json"
+TEAM_NAME_MAP_PATH = NCAAB_DIR / "team_name_map.csv"
 TEAM_HCA_PATH = NCAAB_DIR / "team_hca_by_season.csv"
 CONF_HCA_PATH = NCAAB_DIR / "conf_hca_by_season.csv"
 TEAM_CONF_PATH = NCAAB_DIR / "team_conf_by_season.csv"
 HISTORICAL_GAMES_PATH = NCAAB_DIR / "historical_games.csv"
+SEASON_GAMES_PATH = NCAAB_DIR / f"season_games_{NCAAB_SEASON}.csv"
+HCA_SOURCE_SEASON = 2026
+_hca_fallback_logged: set[str] = set()
+_LIVE_SHRINK = {"k": 0.0, "gp": {}, "prior": {}}
+
+
+def _load_live_shrinkage() -> None:
+    """GP-weighted blend of current efficiency with last season, using the k chosen in walk-forward."""
+    path = MODELS_DIR / "ncaab_shrinkage.json"
+    if path.exists():
+        _LIVE_SHRINK["k"] = float(json.loads(path.read_text()).get("k") or 0)
+    else:
+        print("No ncaab_shrinkage.json; efficiency ratings are not shrunk (k=0).", file=sys.stderr)
+    current = pd.read_csv(TEAM_STATS_PATH) if TEAM_STATS_PATH.exists() else pd.DataFrame()
+    if not current.empty and "TEAM" in current.columns and "G" in current.columns:
+        _LIVE_SHRINK["gp"] = {
+            str(row["TEAM"]).strip(): float(row["G"])
+            for _, row in current.iterrows()
+            if pd.notna(row.get("G"))
+        }
+    prior_path = NCAAB_DIR / f"team_stats_{NCAAB_SEASON - 1}.csv"
+    prior = {}
+    if prior_path.exists():
+        frame = pd.read_csv(prior_path)
+        for _, row in frame.iterrows():
+            team = str(row.get("TEAM", "")).strip()
+            if not team:
+                continue
+            prior[team] = {col: _num_or_nan(row.get(col)) for col in EFFICIENCY_COLS}
+    _LIVE_SHRINK["prior"] = prior
+    print(f"Efficiency shrinkage k={_LIVE_SHRINK['k']} using {prior_path.name if prior_path.exists() else 'no prior file'}")
+
+
+def _shrink_feature_row(feature_row: pd.Series, home: str, away: str) -> None:
+    k = float(_LIVE_SHRINK["k"])
+    for side, team in (("home", home), ("away", away)):
+        gp = _LIVE_SHRINK["gp"].get(team, float("nan"))
+        prior = _LIVE_SHRINK["prior"].get(team, {})
+        for col in EFFICIENCY_COLS:
+            current = _num_or_nan(feature_row.get(f"{side}_{col}"))
+            feature_row[f"{side}_{col}"] = shrink_value(current, prior.get(col, float("nan")), gp, k)
 REQUIRED_COLUMNS = ["Home_Team", "Away_Team", "Spread", "Over_Under"]
 FUZZY_MIN_SCORE = 70
 FUZZY_WARN_SCORE = 80  # Warn if best match is below this (suggest adding to mapping)
@@ -88,8 +140,8 @@ LOW_RELIABILITY_FLAG = "Low Reliability - Large KenPom Mismatch"
 # Diversity: max share of value plays that can be Home picks; min floor so Home has at least this share
 VALUE_PLAY_MAX_HOME_RATIO = 0.60
 VALUE_PLAY_MIN_HOME_RATIO = 0.30
-# Use 2026 in dates to match stats database
-ODDS_YEAR = 2026
+# Season key (spring year). October or later belongs to next year.
+ODDS_YEAR = NCAAB_SEASON
 
 # Market blending: blend model pred_margin with market-implied margin for edge calculation
 USE_MARKET_BLEND = True
@@ -97,8 +149,7 @@ MODEL_WEIGHT = 0.7  # weight for model; (1 - MODEL_WEIGHT) for market. blended =
 
 # Calibrated cover-probability params (from data/models/cover_prob_params.json)
 COVER_PROB_PARAMS_PATH = MODELS_DIR / "cover_prob_params.json"
-# Kelly stake: -110 juice -> decimal odds 1.909; use 25% fractional Kelly; stake % clamped [0.5, 5.0]
-DECIMAL_ODDS_110 = 1.909
+# Kelly uses the actual spread price. 25% fractional Kelly; stake % clamped [0.5, 5.0].
 KELLY_FRACTION_PCT = 0.25
 SUGGESTED_STAKE_PCT_MIN = 0.5
 SUGGESTED_STAKE_PCT_MAX = 5.0
@@ -149,30 +200,41 @@ def _load_totals_model() -> tuple[object, list[str], float] | None:
 
 
 def _build_totals_feature_row(feature_row: pd.Series, feature_columns: list[str]) -> dict[str, float] | None:
-    """Build feature dict for totals model from spread feature_row. Fills missing with 0."""
-    def _f(val) -> float:
-        if val is None or (isinstance(val, float) and pd.isna(val)):
-            return 0.0
-        try:
-            return float(val)
-        except (TypeError, ValueError):
-            return 0.0
+    """Build the totals feature dict. Returns None if any input is missing — does not fill 0."""
     idx = getattr(feature_row, "index", None)
-    get = (lambda k: feature_row[k] if idx is not None and k in idx else feature_row.get(k)) if hasattr(feature_row, "get") else (lambda k: 0.0)
-    out = {}
-    out["home_ADJ_T"] = _f(get("home_ADJ_T"))
-    out["away_ADJ_T"] = _f(get("away_ADJ_T"))
-    out["home_ADJOE"] = _f(get("home_ADJOE"))
-    out["home_ADJDE"] = _f(get("home_ADJDE"))
-    out["away_ADJOE"] = _f(get("away_ADJOE"))
-    out["away_ADJDE"] = _f(get("away_ADJDE"))
-    out["tempo_diff"] = _f(get("tempo_diff")) if "tempo_diff" in (feature_columns or []) else (out["home_ADJ_T"] - out["away_ADJ_T"])
-    out["combined_tempo"] = out["home_ADJ_T"] + out["away_ADJ_T"]
-    out["combined_offense"] = out["home_ADJOE"] + out["away_ADJOE"]
-    out["combined_defense"] = out["home_ADJDE"] + out["away_ADJDE"]
-    out["is_neutral"] = 1.0 if _f(get("is_neutral")) else 0.0
-    out["is_conference_tourney"] = 1.0 if _f(get("is_conference_tourney")) else 0.0
-    out["is_ncaa_tourney"] = 1.0 if _f(get("is_ncaa_tourney")) else 0.0
+
+    def _get(key: str) -> float:
+        if idx is None or key not in idx:
+            return float("nan")
+        return _num_or_nan(feature_row[key])
+
+    home_tempo, away_tempo = _get("home_ADJ_T"), _get("away_ADJ_T")
+    home_off, away_off = _get("home_ADJOE"), _get("away_ADJOE")
+    home_def, away_def = _get("home_ADJDE"), _get("away_ADJDE")
+    tempo_diff = _get("tempo_diff")
+    if pd.isna(tempo_diff):
+        tempo_diff = _diff_or_nan(home_tempo, away_tempo)
+    neutral = _get("is_neutral")
+    conf_t = _get("is_conference_tourney")
+    ncaa_t = _get("is_ncaa_tourney")
+    out = {
+        "home_ADJ_T": home_tempo,
+        "away_ADJ_T": away_tempo,
+        "home_ADJOE": home_off,
+        "home_ADJDE": home_def,
+        "away_ADJOE": away_off,
+        "away_ADJDE": away_def,
+        "tempo_diff": tempo_diff,
+        "combined_tempo": home_tempo + away_tempo,
+        "combined_offense": home_off + away_off,
+        "combined_defense": home_def + away_def,
+        "is_neutral": neutral,
+        "is_conference_tourney": conf_t,
+        "is_ncaa_tourney": ncaa_t,
+    }
+    needed = list(feature_columns) if feature_columns else list(out.keys())
+    if any(pd.isna(out.get(col, float("nan"))) for col in needed):
+        return None
     return out
 
 
@@ -230,8 +292,8 @@ def _load_hca_lookups() -> tuple[dict[tuple[int, str], float], dict[tuple[int, s
     return team_hca, conf_hca, team_conf
 
 
-def _compute_2026_hca_from_games() -> dict[tuple[int, str], float]:
-    """Compute team HCA for 2026 from historical_games if we have 2026 games; else return empty."""
+def _compute_season_hca_from_games(season: int) -> dict[tuple[int, str], float]:
+    """Compute team HCA for ``season`` from historical_games. Empty when that season has no games."""
     from collections import defaultdict
     from engine.utils import game_season_from_date
     if not HISTORICAL_GAMES_PATH.exists():
@@ -240,7 +302,7 @@ def _compute_2026_hca_from_games() -> dict[tuple[int, str], float]:
     games["date"] = pd.to_datetime(games["date"], errors="coerce")
     games = games.dropna(subset=["date"])
     games["season"] = games["date"].apply(lambda d: game_season_from_date(d))
-    g = games[games["season"] == 2026].copy()
+    g = games[games["season"] == season].copy()
     if g.empty or "margin" not in g.columns:
         return {}
     team_home_margins: dict[str, list[float]] = defaultdict(list)
@@ -263,47 +325,53 @@ def _compute_2026_hca_from_games() -> dict[tuple[int, str], float]:
         all_m = team_all_margins.get(team, [])
         if not all_m:
             continue
-        out[(2026, team)] = (sum(home_margins) / len(home_margins)) - (sum(all_m) / len(all_m))
+        out[(season, team)] = (sum(home_margins) / len(home_margins)) - (sum(all_m) / len(all_m))
     return out
 
 
-def _get_home_hca(season: int, home_team: str, is_neutral: bool,
+def _get_home_hca(season: int, home_team: str, is_neutral: bool | None,
                   team_hca: dict, conf_hca: dict, team_conf: dict,
-                  hca_2026_computed: dict | None) -> float:
-    """Return home HCA for (season, home_team). For 2026, use computed if available, else 2025 team/conf fallback."""
+                  hca_computed: dict | None) -> float:
+    """2027 home court is the 2026 team value, then that conference, then the 2026 league average.
+
+    A known neutral site is 0, which is how training encoded neutral games.
+    """
+    del season, hca_computed
+    if is_neutral is None:
+        return float("nan")
     if is_neutral:
         return 0.0
-    key = (season, str(home_team).strip())
-    v = team_hca.get(key)
-    if v is not None and (season != 2026 or v != 0.0):
-        return float(v)
-    if season == 2026 and hca_2026_computed:
-        v = hca_2026_computed.get(key)
-        if v is not None:
-            return float(v)
-    key_2025 = (2025, str(home_team).strip())
-    v = team_hca.get(key_2025)
-    if v is not None:
-        return float(v)
-    conf = team_conf.get(key) or team_conf.get(key_2025)
+    team = str(home_team).strip()
+    value = team_hca.get((HCA_SOURCE_SEASON, team))
+    if value is not None and not pd.isna(value):
+        return float(value)
+    conf = team_conf.get((HCA_SOURCE_SEASON, team)) or team_conf.get((NCAAB_SEASON, team))
     if conf:
-        v = conf_hca.get((season, conf)) or conf_hca.get((2025, conf))
-        if v is not None:
-            return float(v)
-    return 0.0
+        conf_value = conf_hca.get((HCA_SOURCE_SEASON, conf))
+        if conf_value is not None and not pd.isna(conf_value):
+            if team not in _hca_fallback_logged:
+                print(
+                    f"HCA FALLBACK conference {HCA_SOURCE_SEASON}: {team} ({conf}) = {float(conf_value):.2f}",
+                    file=sys.stderr,
+                )
+                _hca_fallback_logged.add(team)
+            return float(conf_value)
+    vals = [
+        v for (src_season, _), v in team_hca.items()
+        if src_season == HCA_SOURCE_SEASON and v is not None and not pd.isna(v)
+    ]
+    if not vals:
+        return float("nan")
+    league = float(sum(vals) / len(vals))
+    if team not in _hca_fallback_logged:
+        print(f"HCA FALLBACK league average {HCA_SOURCE_SEASON}: {team} = {league:.2f}", file=sys.stderr)
+        _hca_fallback_logged.add(team)
+    return league
 
 
 def _ensure_ncaab_model_feature_alignment(model_feature_columns: list[str]) -> None:
-    """Verify we can build a feature row with exactly the columns the model expects. Raise if mismatch."""
-    # Columns we can populate: from KenPom (home_* / away_* for STAT_COLS), diffs, home_hca, is_neutral, form, tourney/rest
-    stat_cols = [c for c in KENPOM_STAT_COLUMNS if c != "SEED"]
-    our_cols = set()
-    for c in stat_cols:
-        our_cols.add(f"home_{c}")
-        our_cols.add(f"away_{c}")
-    our_cols.update(["BARTHAG_diff", "ADJOE_diff", "ADJDE_diff", "tempo_diff", "home_hca", "is_neutral"])
-    our_cols.update(["is_conference_tourney", "is_ncaa_tourney", "seed_diff", "days_rest_home", "days_rest_away"])
-    our_cols.update(FORM_FEATURE_COLS)
+    """Verify the saved model only asks for features this script fills live."""
+    our_cols = set(FEATURE_COLUMNS)
     model_set = set(model_feature_columns)
     missing = model_set - our_cols
     extra = our_cols - model_set
@@ -321,40 +389,132 @@ def _ensure_ncaab_model_feature_alignment(model_feature_columns: list[str]) -> N
         )
 
 
+def _num_or_nan(val) -> float:
+    if val is None or (isinstance(val, float) and pd.isna(val)):
+        return float("nan")
+    try:
+        if pd.isna(val):
+            return float("nan")
+    except (TypeError, ValueError):
+        pass
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return float("nan")
+
+
+def _warn_missing_model_features(rows: list, columns: list[str]) -> None:
+    """List model features that are missing on the live slate. Does not fill them."""
+    if not columns:
+        return
+    counts: dict[str, int] = {}
+    for col in columns:
+        missing = 0
+        for row in rows:
+            if row is None:
+                missing += 1
+                continue
+            value = row[col] if col in getattr(row, "index", []) else None
+            if value is None or pd.isna(value):
+                missing += 1
+        if missing:
+            counts[col] = missing
+    n_games = len(rows)
+    if not counts:
+        print(f"Missing-feature check: 0 missing model features across {n_games} game(s).")
+        return
+    print(
+        f"WARNING: {len(counts)} model feature(s) missing live and left as NaN "
+        f"(not filled with 0). Games on this slate: {n_games}.",
+        file=sys.stderr,
+    )
+    for col, n in counts.items():
+        print(f"  MISSING FEATURE {col}: {n} game(s)", file=sys.stderr)
+
+
+def _print_training_regular_season_encoding() -> None:
+    """Show how tournament fields were stored for regular-season training rows."""
+    path = NCAAB_DIR / "training_data.csv"
+    if not path.exists():
+        return
+    frame = pd.read_csv(path)
+    frame = frame[frame["season"].between(2022, 2025)]
+    regular = frame[(frame["is_conference_tourney"] == 0) & (frame["is_ncaa_tourney"] == 0)]
+    if regular.empty:
+        return
+    seed = pd.to_numeric(regular["seed_diff"], errors="coerce")
+    print(
+        "Training 2022-2025 regular-season encoding "
+        f"(n={len(regular)}): is_conference_tourney=0, is_ncaa_tourney=0, "
+        f"seed_diff==0 on {float((seed == 0).mean()):.1%} of rows "
+        f"(mean {seed.mean():.3f}). Live regular season uses the same zeros."
+    )
+
+
+def _print_slate_report(results: list[dict], value_plays: list[dict]) -> None:
+    n_home = sum(1 for row in value_plays if row.get("Pick_Spread") == "Home")
+    n_away = sum(1 for row in value_plays if row.get("Pick_Spread") == "Away")
+    print(f"SLATE REPORT: plays={len(value_plays)}  home={n_home}  away={n_away}  scored_games={len(results)}")
+    edges = [float(row["Edge"]) for row in value_plays if row.get("Edge") is not None]
+    if edges:
+        series = pd.Series(edges)
+        print(f"Edge pts: min={series.min():.2f}  median={series.median():.2f}  max={series.max():.2f}")
+    margins, market = [], []
+    for row in results:
+        if row.get("Pred_Margin") is None or row.get("Market_Spread") is None:
+            continue
+        margins.append(float(row["Pred_Margin"]))
+        market.append(-float(row["Market_Spread"]))
+    if len(margins) >= 2:
+        corr = pd.Series(margins).corr(pd.Series(market))
+        print(f"corr(raw model margin, -spread) across {len(margins)} scored games: {corr:.3f}")
+
+
+def _diff_or_nan(left, right) -> float:
+    left_n, right_n = _num_or_nan(left), _num_or_nan(right)
+    if pd.isna(left_n) or pd.isna(right_n):
+        return float("nan")
+    return left_n - right_n
+
+
 def _enrich_feature_row_for_ncaab_model(
     feature_row: pd.Series,
     home_team: str,
     away_team: str,
-    is_neutral: bool,
+    is_neutral: bool | None,
     season: int,
     form_df: pd.DataFrame,
     team_hca: dict,
     conf_hca: dict,
     team_conf: dict,
-    hca_2026_computed: dict | None,
+    hca_computed: dict | None,
     game_date: str | None = None,
     last_game_dates: dict | None = None,
 ) -> None:
-    """Add BARTHAG_diff, ADJOE_diff, ADJDE_diff, tempo_diff, home_hca, is_neutral, form, is_conference_tourney, is_ncaa_tourney, days_rest_home, days_rest_away to feature_row in place."""
-    def _f(val: float | None) -> float:
-        return float(val) if val is not None and not (isinstance(val, float) and pd.isna(val)) else 0.0
-    h_b = _f(feature_row.get("home_BARTHAG"))
-    a_b = _f(feature_row.get("away_BARTHAG"))
-    feature_row["BARTHAG_diff"] = h_b - a_b
-    feature_row["ADJOE_diff"] = _f(feature_row.get("home_ADJOE")) - _f(feature_row.get("away_ADJOE"))
-    feature_row["ADJDE_diff"] = _f(feature_row.get("home_ADJDE")) - _f(feature_row.get("away_ADJDE"))
-    feature_row["tempo_diff"] = _f(feature_row.get("home_ADJ_T")) - _f(feature_row.get("away_ADJ_T"))
-    feature_row["home_hca"] = _get_home_hca(season, home_team, is_neutral, team_hca, conf_hca, team_conf, hca_2026_computed)
-    feature_row["is_neutral"] = 1 if is_neutral else 0
-    # Form from current_form_2026.csv (team name match; default 0.0)
+    """Add model context columns. Missing live inputs stay NaN; they are not filled with 0."""
+    feature_row["BARTHAG_diff"] = _diff_or_nan(feature_row.get("home_BARTHAG"), feature_row.get("away_BARTHAG"))
+    feature_row["ADJOE_diff"] = _diff_or_nan(feature_row.get("home_ADJOE"), feature_row.get("away_ADJOE"))
+    feature_row["ADJDE_diff"] = _diff_or_nan(feature_row.get("home_ADJDE"), feature_row.get("away_ADJDE"))
+    feature_row["tempo_diff"] = _diff_or_nan(feature_row.get("home_ADJ_T"), feature_row.get("away_ADJ_T"))
+    feature_row["home_hca"] = _get_home_hca(season, home_team, is_neutral, team_hca, conf_hca, team_conf, hca_computed)
+    if is_neutral is None:
+        feature_row["is_neutral"] = float("nan")
+    else:
+        feature_row["is_neutral"] = 1.0 if is_neutral else 0.0
+
     def form_for_team(team: str) -> tuple[float, float, float]:
+        missing = (float("nan"), float("nan"), float("nan"))
         if form_df.empty or "team" not in form_df.columns:
-            return 0.0, 0.0, 0.0
+            return missing
         row = form_df[form_df["team"].astype(str).str.strip() == str(team).strip()]
         if row.empty:
-            return 0.0, 0.0, 0.0
-        r = row.iloc[0]
-        return _f(r.get("last5_margin")), _f(r.get("last10_margin")), _f(r.get("last5_winpct"))
+            return missing
+        record = row.iloc[0]
+        return (
+            _num_or_nan(record.get("last5_margin")),
+            _num_or_nan(record.get("last10_margin")),
+            _num_or_nan(record.get("last5_winpct")),
+        )
     h5_m, h10_m, h5_w = form_for_team(home_team)
     a5_m, a10_m, a5_w = form_for_team(away_team)
     feature_row["home_last5_margin"] = h5_m
@@ -363,24 +523,16 @@ def _enrich_feature_row_for_ncaab_model(
     feature_row["away_last5_margin"] = a5_m
     feature_row["away_last10_margin"] = a10_m
     feature_row["away_last5_winpct"] = a5_w
-    feature_row["last5_margin_diff"] = h5_m - a5_m
-    feature_row["last10_margin_diff"] = h10_m - a10_m
-    feature_row["last5_winpct_diff"] = h5_w - a5_w
-    # Seed diff from seed columns when available: away_seed - home_seed (0 if missing)
-    home_seed = feature_row.get("home_seed")
-    away_seed = feature_row.get("away_seed")
-    try:
-        h_seed_val = float(home_seed) if home_seed not in (None, 0, "0") and not (isinstance(home_seed, float) and pd.isna(home_seed)) else None
-    except (TypeError, ValueError):
-        h_seed_val = None
-    try:
-        a_seed_val = float(away_seed) if away_seed not in (None, 0, "0") and not (isinstance(away_seed, float) and pd.isna(away_seed)) else None
-    except (TypeError, ValueError):
-        a_seed_val = None
-    if h_seed_val is not None and a_seed_val is not None:
-        feature_row["seed_diff"] = a_seed_val - h_seed_val
-    else:
+    feature_row["last5_margin_diff"] = _diff_or_nan(h5_m, a5_m)
+    feature_row["last10_margin_diff"] = _diff_or_nan(h10_m, a10_m)
+    feature_row["last5_winpct_diff"] = _diff_or_nan(h5_w, a5_w)
+    # Training uses away_seed - home_seed only when both seeds exist. Regular season is 0.
+    home_seed = _num_or_nan(feature_row.get("home_seed"))
+    away_seed = _num_or_nan(feature_row.get("away_seed"))
+    if pd.isna(home_seed) or pd.isna(away_seed):
         feature_row["seed_diff"] = 0.0
+    else:
+        feature_row["seed_diff"] = away_seed - home_seed
     # Tournament flags from game_date (March 1–15 = conference tourney; March 16–April 10 = NCAA)
     if game_date:
         try:
@@ -401,17 +553,20 @@ def _enrich_feature_row_for_ncaab_model(
     # Days rest (model expects days_rest_home, days_rest_away; 0–14 cap)
     def _days_rest(team: str) -> float:
         if not last_game_dates or not team or not game_date:
-            return 0.0
+            return float("nan")
         prev = last_game_dates.get(team.strip())
         if prev is None:
-            return 0.0
+            return float("nan")
         try:
             gd = datetime.strptime(game_date, "%Y-%m-%d").date()
             d = prev.date() if hasattr(prev, "date") else pd.Timestamp(prev).date()
             delta = (gd - d).days
-            return float(min(14, max(0, delta)))
+            # Same encoding as build_training_data: no negative gaps; cap at 14.
+            if delta < 0:
+                return float("nan")
+            return float(min(14, delta))
         except Exception:
-            return 0.0
+            return float("nan")
     feature_row["days_rest_home"] = _days_rest(home_team)
     feature_row["days_rest_away"] = _days_rest(away_team)
 
@@ -474,13 +629,18 @@ def _get_time_column(df: pd.DataFrame) -> str | None:
     return "Time" if "Time" in df.columns else None
 
 
-def _is_neutral_from_row(row: pd.Series) -> bool:
-    """True if Is_Neutral column is truthy (1, True, yes, y, etc.)."""
+def _is_neutral_from_row(row: pd.Series) -> bool | None:
+    """True/False when the slate says so. None when the column is absent or blank — not a default of False."""
     if "Is_Neutral" not in row.index:
-        return False
+        return None
     val = row.get("Is_Neutral")
-    if val is None or (isinstance(val, float) and pd.isna(val)):
-        return False
+    try:
+        if val is None or pd.isna(val):
+            return None
+    except (TypeError, ValueError):
+        return None
+    if str(val).strip().lower() in ("", "none", "nan"):
+        return None
     s = str(val).strip().lower()
     if s in ("1", "true", "yes", "y"):
         return True
@@ -561,30 +721,52 @@ def _espn_start_time_for_match(espn_times: dict[tuple[str, str], str], home: str
 
 
 def _load_kenpom_from_csv() -> pd.DataFrame:
-    """Load KenPom stats from data/ncaab/ (same CSVs used by engine/betting_models.py via merge script).
-    Prefer team_stats_2026.csv (current season); else team_stats_combined.csv, team_stats_2025.csv, etc. Returns DataFrame with
-    season, TEAM, and KENPOM_STAT_COLUMNS; empty if no file found."""
-    for name in ["team_stats_2026.csv", "team_stats_combined.csv", "team_stats_2025.csv", "team_stats_2024.csv", "team_stats_2023.csv"]:
-        path = NCAAB_DIR / name
-        if not path.exists():
-            continue
-        try:
-            df = pd.read_csv(path)
-        except Exception:
-            continue
-        if df.empty or "TEAM" not in df.columns:
-            continue
-        if "season" not in df.columns and name != "team_stats_combined.csv":
-            # Per-season file: infer from filename (e.g. team_stats_2025 -> 2025)
-            try:
-                year = int(name.replace("team_stats_", "").replace(".csv", ""))
-                df["season"] = year
-            except ValueError:
-                continue
-        df["season"] = df["season"].astype(int)
-        keep = ["season", "TEAM"] + [c for c in KENPOM_STAT_COLUMNS if c in df.columns]
-        return df[[c for c in keep if c in df.columns]].copy()
-    return pd.DataFrame()
+    """Load the current season's Barttorvik file only. No fallback to an older season."""
+    if not TEAM_STATS_PATH.exists():
+        print(f"Missing {TEAM_STATS_PATH}", file=sys.stderr)
+        return pd.DataFrame()
+    try:
+        df = pd.read_csv(TEAM_STATS_PATH)
+    except Exception as exc:
+        print(f"Could not read {TEAM_STATS_PATH}: {exc}", file=sys.stderr)
+        return pd.DataFrame()
+    if df.empty or "TEAM" not in df.columns:
+        return pd.DataFrame()
+    if "season" not in df.columns:
+        df["season"] = NCAAB_SEASON
+    df["season"] = df["season"].astype(int)
+    keep = ["season", "TEAM"] + [c for c in KENPOM_STAT_COLUMNS if c in df.columns]
+    return df[[c for c in keep if c in df.columns]].copy()
+
+
+def _load_team_name_map() -> dict[str, str]:
+    if not TEAM_NAME_MAP_PATH.exists():
+        print(f"UNMATCHED: missing {TEAM_NAME_MAP_PATH}. Every team will be skipped.", file=sys.stderr)
+        return {}
+    frame = pd.read_csv(TEAM_NAME_MAP_PATH)
+    if "odds_api_name" not in frame.columns or "barttorvik_name" not in frame.columns:
+        return {}
+    out = {}
+    for _, row in frame.iterrows():
+        odds_name = str(row["odds_api_name"]).strip()
+        bart_name = str(row["barttorvik_name"]).strip()
+        if odds_name and bart_name and bart_name.lower() != "nan":
+            out[odds_name] = bart_name
+    return out
+
+
+def _today_et() -> date:
+    return datetime.now(ZoneInfo("America/New_York")).date()
+
+
+def _refuse_unless_today(slate_date: str, source: str) -> None:
+    today = _today_et().isoformat()
+    if slate_date != today:
+        print(
+            f"Refusing to run: {source} is dated {slate_date}, today is {today}.",
+            file=sys.stderr,
+        )
+        sys.exit(1)
 
 
 def _get_candidate_teams(kenpom_df: pd.DataFrame | None = None) -> list[str]:
@@ -673,49 +855,146 @@ def _build_feature_row_from_kenpom(
         return None
     home_row = home_row.iloc[0]
     away_row = away_row.iloc[0]
-    _seed_default = 99.0
 
-    def _float(val, default: float = 0.0) -> float:
-        if val is None or (isinstance(val, float) and pd.isna(val)):
-            return default
-        try:
-            return float(val)
-        except (TypeError, ValueError):
-            return default
+    def _stat(record: pd.Series, col: str) -> float:
+        if col in record.index:
+            value = _num_or_nan(record.get(col))
+            if not pd.isna(value):
+                return value
+        if col == "THREE_PT_RATE":
+            for alias in ("3PR", "3pr"):
+                if alias in record.index:
+                    value = _num_or_nan(record.get(alias))
+                    if not pd.isna(value):
+                        return value
+        return float("nan")
 
     row = {"league": "ncaab", "home_team_name": home_team, "away_team_name": away_team}
     for col in KENPOM_STAT_COLUMNS:
         if col == "SEED":
-            row["home_seed"] = _float(home_row.get(col), _seed_default) or _seed_default
-            row["away_seed"] = _float(away_row.get(col), _seed_default) or _seed_default
+            row["home_seed"] = _stat(home_row, col)
+            row["away_seed"] = _stat(away_row, col)
         else:
-            # THREE_PT_RATE may appear as 3PR or 3pr in CSV
-            val_h = _float(home_row.get(col)) if col in home_row.index else None
-            val_a = _float(away_row.get(col)) if col in away_row.index else None
-            if val_h is None and col == "THREE_PT_RATE":
-                val_h = _float(home_row.get("3PR") or home_row.get("3pr"))
-            if val_a is None and col == "THREE_PT_RATE":
-                val_a = _float(away_row.get("3PR") or away_row.get("3pr"))
-            row[f"home_{col}"] = val_h if val_h is not None else 0.0
-            row[f"away_{col}"] = val_a if val_a is not None else 0.0
-    row["home_SEED"] = row.get("home_seed", _seed_default)
-    row["away_SEED"] = row.get("away_seed", _seed_default)
-    row["home_days_rest"] = 0.0
-    row["away_days_rest"] = 0.0
-    row["home_games_in_last_5_days"] = 0
-    row["away_games_in_last_5_days"] = 0
-    row["home_is_b2b"] = 0
-    row["away_is_b2b"] = 0
+            row[f"home_{col}"] = _stat(home_row, col)
+            row[f"away_{col}"] = _stat(away_row, col)
+    row["home_SEED"] = row.get("home_seed", float("nan"))
+    row["away_SEED"] = row.get("away_seed", float("nan"))
     return pd.Series(row)
 
 
+def _american_to_decimal(american) -> float | None:
+    try:
+        price = float(american)
+    except (TypeError, ValueError):
+        return None
+    if pd.isna(price) or price == 0:
+        return None
+    if price >= 100:
+        return 1.0 + price / 100.0
+    if price <= -100:
+        return 1.0 + 100.0 / abs(price)
+    return None
+
+
+def _locked_slate_date() -> str:
+    if not LOCK_PATH.exists():
+        return ""
+    try:
+        payload = json.loads(LOCK_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    return str(payload.get("game_date") or "").strip()
+
+
+def _write_slate_lock(game_date: str) -> None:
+    LOCK_PATH.parent.mkdir(parents=True, exist_ok=True)
+    LOCK_PATH.write_text(
+        json.dumps(
+            {"game_date": game_date, "locked_at": datetime.now(timezone.utc).isoformat()},
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
+
+
+def _load_live_odds_frame() -> tuple[pd.DataFrame, str, str | None] | None:
+    """Return (frame, slate date, odds_captured_at) when the live file exists."""
+    if not LIVE_ODDS_PATH.exists():
+        return None
+    payload = json.loads(LIVE_ODDS_PATH.read_text(encoding="utf-8"))
+    slate = str(payload.get("games_date_et") or "").strip()
+    captured = payload.get("odds_captured_at") or payload.get("fetched_at_utc")
+    rows = []
+    for game in payload.get("games") or []:
+        if not isinstance(game, dict):
+            continue
+        spread = game.get("spread") or {}
+        total = game.get("total") or {}
+        rows.append(
+            {
+                "Home_Team": game.get("home_team"),
+                "Away_Team": game.get("away_team"),
+                "Spread": spread.get("home_point"),
+                "Over_Under": total.get("line"),
+                "Is_Neutral": game.get("is_neutral"),
+                "Home_Spread_Price": spread.get("home_price"),
+                "Away_Spread_Price": spread.get("away_price"),
+                "commence_time": game.get("commence_time"),
+                "Event_Id": game.get("event_id"),
+            }
+        )
+    return pd.DataFrame(rows), slate, str(captured).strip() if captured else None
+
+
+def _load_today_csv() -> tuple[pd.DataFrame, Path, str] | None:
+    today = _today_et()
+    month = today.strftime("%B")
+    name = f"{month}_{today.day:02d}_{today.year}_Odds.csv"
+    path = ODDS_DIR / name
+    if not path.exists():
+        return None
+    frame = _normalize_headers(pd.read_csv(path))
+    return frame, path, today.isoformat()
+
+
 def main() -> None:
-    path = _get_latest_odds_path()
-    if path is None:
-        print(f"No CSV found in {ODDS_DIR}. Add a file (e.g. March_07_2026_Odds.csv) and run again.", file=sys.stderr)
-        sys.exit(1)
-    df = pd.read_csv(path)
-    df = _normalize_headers(df)
+    from engine.ncaab_march_context import march_madness_is_on
+
+    march_madness_is_on(_today_et(), log=True)
+    print(f"NCAAB season key: {NCAAB_SEASON}")
+    live = _load_live_odds_frame()
+    odds_label = ""
+    odds_captured_at = None
+    if live is not None:
+        df, slate_date, odds_captured_at = live
+        _refuse_unless_today(slate_date, str(LIVE_ODDS_PATH.name))
+        if _locked_slate_date() == slate_date and "--replace-locked" not in sys.argv:
+            print(f"Picks for {slate_date} are locked. Leaving the slate unchanged.")
+            return
+        odds_label = LIVE_ODDS_PATH.name
+        path = LIVE_ODDS_PATH
+        print(f"Odds source: {LIVE_ODDS_PATH} (slate {slate_date})")
+    else:
+        csv_loaded = _load_today_csv()
+        if csv_loaded is None:
+            print(
+                f"No live_ncaab_odds.json and no odds CSV dated {_today_et().isoformat()}. Refusing to run.",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        df, path, slate_date = csv_loaded
+        _refuse_unless_today(slate_date, path.name)
+        if _locked_slate_date() == slate_date and "--replace-locked" not in sys.argv:
+            print(f"Picks for {slate_date} are locked. Leaving the slate unchanged.")
+            return
+        odds_label = path.name
+        print(f"Odds source: manual CSV fallback {path.name}")
+        if "Is_Neutral" not in df.columns:
+            df["Is_Neutral"] = pd.NA
+        if "Home_Spread_Price" not in df.columns:
+            df["Home_Spread_Price"] = pd.NA
+        if "Away_Spread_Price" not in df.columns:
+            df["Away_Spread_Price"] = pd.NA
     missing = [c for c in REQUIRED_COLUMNS if c not in df.columns]
     if missing:
         print(f"Missing columns {missing}. Required: {REQUIRED_COLUMNS}. File: {path}", file=sys.stderr)
@@ -750,36 +1029,31 @@ def main() -> None:
     cover_prob_params = _load_cover_prob_params()
     totals_model_payload = _load_totals_model()
     team_hca, conf_hca, team_conf = _load_hca_lookups()
-    hca_2026_computed = _compute_2026_hca_from_games()
-    from engine.utils import game_season_from_date, effective_kenpom_season
+    hca_computed = _compute_season_hca_from_games(NCAAB_SEASON)
     kenpom_df = _load_kenpom_from_csv()
-    candidates = _get_candidate_teams(kenpom_df)
-    if not candidates:
-        print("No team stats found (team_stats_history, ncaab_team_season_stats, or KenPom CSV). Fuzzy match will be limited.", file=sys.stderr)
-    from engine.betting_models import (
-        build_ncaab_feature_row_from_team_stats,
-        consensus_spread,
-        consensus_totals,
-        get_spread_predicted_margin,
-    )
+    name_map = _load_team_name_map()
+    if kenpom_df.empty:
+        print(f"No team stats in {TEAM_STATS_PATH}. Refusing to guess ratings.", file=sys.stderr)
+        sys.exit(1)
+    _load_live_shrinkage()
+    from engine.betting_models import get_spread_predicted_margin
     from engine.engine import get_team_power_ratings, get_nba_team_pace_stats, NBA_LEAGUE_AVG_PACE, NBA_LEAGUE_AVG_OFF_RATING
     from engine.espn_odds import get_ncaab_start_times_for_date
     NCAAB_DEFAULT_RATING = (NBA_LEAGUE_AVG_PACE * NBA_LEAGUE_AVG_OFF_RATING) / 100.0
-    from strategies.strategies import implied_probability_no_vig, spread_cover_prob_from_margins
-    # Use date from odds filename (e.g. March_08_2026_Odds.csv -> 2026-03-08) so saved plays match the slate
-    game_date = _game_date_from_odds_path(path)
+    from strategies.strategies import spread_cover_prob_from_margins
+    # Slate date is today (ET). Do not rewrite it into the season year.
+    game_date = slate_date
     game_date_obj = datetime.strptime(game_date, "%Y-%m-%d").date()
     espn_start_times = get_ncaab_start_times_for_date(game_date_obj)
     time_col = _get_time_column(df)
-    season = game_season_from_date(game_date) or ODDS_YEAR
-    effective_season = effective_kenpom_season(game_date, season) or season
+    season = NCAAB_SEASON
     pace_stats = get_nba_team_pace_stats()
     power_ratings = get_team_power_ratings(pace_stats, NBA_LEAGUE_AVG_PACE, NBA_LEAGUE_AVG_OFF_RATING)
     default_rating = NCAAB_DEFAULT_RATING
-    # Days rest from most recent completed game per team before game_date
+    # Days rest from this season's completed games only (before the slate date).
     last_game_dates: dict[str, datetime] = {}
-    if HISTORICAL_GAMES_PATH.exists():
-        hg = pd.read_csv(HISTORICAL_GAMES_PATH)
+    if SEASON_GAMES_PATH.exists():
+        hg = pd.read_csv(SEASON_GAMES_PATH)
         if "date" in hg.columns and "home_team" in hg.columns and "away_team" in hg.columns:
             hg["date"] = pd.to_datetime(hg["date"], errors="coerce")
             hg = hg.dropna(subset=["date"])
@@ -794,52 +1068,80 @@ def main() -> None:
                         last_game_dates[ht] = d
                     if at:
                         last_game_dates[at] = d
+    else:
+        print(f"Missing {SEASON_GAMES_PATH}; days rest will be refused.", file=sys.stderr)
+    if "CONF" in kenpom_df.columns:
+        for _, stats_row in kenpom_df.iterrows():
+            team_name = str(stats_row.get("TEAM", "")).strip()
+            conf_name = str(stats_row.get("CONF", "")).strip()
+            if team_name and conf_name and conf_name.lower() != "nan" and (HCA_SOURCE_SEASON, team_name) not in team_conf:
+                team_conf[(HCA_SOURCE_SEASON, team_name)] = conf_name
+    _print_training_regular_season_encoding()
     results = []
     used_kenpom = 0
     used_fallback = 0
     for _, row in df.iterrows():
         home_raw = str(row.get("Home_Team", "")).strip()
         away_raw = str(row.get("Away_Team", "")).strip()
+        if home_raw not in name_map or away_raw not in name_map:
+            if home_raw not in name_map:
+                print(f"UNMATCHED TEAM: {home_raw} — game skipped, not guessed", file=sys.stderr)
+            if away_raw not in name_map:
+                print(f"UNMATCHED TEAM: {away_raw} — game skipped, not guessed", file=sys.stderr)
+            continue
+        home = name_map[home_raw]
+        away = name_map[away_raw]
+        spread_cell = row.get("Spread")
+        if spread_cell is None or (isinstance(spread_cell, float) and pd.isna(spread_cell)) or str(spread_cell).strip() == "":
+            print(f"SKIP {away_raw} @ {home_raw}: no spread", file=sys.stderr)
+            continue
         try:
-            spread = float(row.get("Spread", 0))
+            spread = float(spread_cell)
         except (TypeError, ValueError):
-            spread = 0.0
+            print(f"SKIP {away_raw} @ {home_raw}: bad spread {spread_cell!r}", file=sys.stderr)
+            continue
+        if pd.isna(spread):
+            continue
         if home_raw == "Michigan" and away_raw == "Wisconsin":
             print(f"DEBUG: Michigan vs Wisconsin — Spread read from CSV: {spread} (expected -12.5 if home favored)")
         try:
-            total = float(row.get("Over_Under", 0))
+            total = float(row.get("Over_Under"))
         except (TypeError, ValueError):
-            total = 0.0
-        home_lookup = _resolve_team_for_lookup(home_raw)
-        away_lookup = _resolve_team_for_lookup(away_raw)
-        home_matched, home_score = _fuzzy_match_team(home_lookup, candidates, raw_name_for_warning=home_raw)
-        away_matched, away_score = _fuzzy_match_team(away_lookup, candidates, raw_name_for_warning=away_raw)
-        home = home_matched or home_lookup
-        away = away_matched or away_lookup
+            total = float("nan")
         is_neutral = _is_neutral_from_row(row)
-        # Prefer KenPom from data/ncaab/ to run XGBoost spread model; else fall back to espn.db / simple model
-        feature_row = None
-        used_kenpom_this_game = False
-        if not kenpom_df.empty:
-            feature_row = _build_feature_row_from_kenpom(kenpom_df, home, away, effective_season)
-            if feature_row is not None:
-                used_kenpom += 1
-                used_kenpom_this_game = True
-        if feature_row is None:
-            feature_row = build_ncaab_feature_row_from_team_stats(home, away, game_date=game_date)
-            if feature_row is None:
-                used_fallback += 1
-        if feature_row is not None:
-            if "home_seed" in feature_row.index and "home_SEED" not in feature_row.index:
-                feature_row["home_SEED"] = feature_row.get("home_seed", 0)
-            if "away_seed" in feature_row.index and "away_SEED" not in feature_row.index:
-                feature_row["away_SEED"] = feature_row.get("away_seed", 0)
-            _enrich_feature_row_for_ncaab_model(
-                feature_row, home, away, is_neutral, season,
-                form_df, team_hca, conf_hca, team_conf, hca_2026_computed,
-                game_date=game_date,
-                last_game_dates=last_game_dates,
+        if is_neutral is None:
+            print(
+                f"NEUTRAL UNKNOWN: {away_raw} @ {home_raw} — ESPN had no flag; "
+                "Barttorvik results have no venue or neutral column, so the game is left off the slate",
+                file=sys.stderr,
             )
+            continue
+        feature_row = _build_feature_row_from_kenpom(kenpom_df, home, away, season)
+        used_kenpom_this_game = feature_row is not None
+        if feature_row is None:
+            print(
+                f"SKIP {away_raw} @ {home_raw}: mapped names {away} / {home} missing from team_stats_{season}.csv",
+                file=sys.stderr,
+            )
+            continue
+        used_kenpom += 1
+        _shrink_feature_row(feature_row, home, away)
+        _enrich_feature_row_for_ncaab_model(
+            feature_row, home, away, is_neutral, season,
+            form_df, team_hca, conf_hca, team_conf, hca_computed,
+            game_date=game_date,
+            last_game_dates=last_game_dates,
+        )
+        missing_features = [
+            col for col in model_feature_columns
+            if col not in feature_row.index or pd.isna(feature_row.get(col))
+        ]
+        if missing_features:
+            print(
+                f"REFUSE {away} @ {home}: NaN in {', '.join(missing_features)}",
+                file=sys.stderr,
+            )
+            continue
         # BARTHAG: extract for margin (used for fallback and for Michigan vs Wisconsin debug)
         h_b, a_b = None, None
         if feature_row is not None:
@@ -866,7 +1168,7 @@ def main() -> None:
         xgb_margin_raw = None
         if spread_model_available and feature_row is not None:
             xgb_margin_raw = get_spread_predicted_margin(
-                feature_row, market_spread, "ncaab", home_team=home, away_team=away
+                feature_row, market_spread, "ncaab", home_team=home, away_team=away, missing_fill=None
             )
             if xgb_margin_raw is not None:
                 pred_margin = float(xgb_margin_raw)  # model has is_neutral in features, no extra adj
@@ -929,11 +1231,11 @@ def main() -> None:
             home_r = power_ratings.get(home, default_rating)
             away_r = power_ratings.get(away, default_rating)
             in_house_spread = (home_r - away_r) / 100.0
-        spread_prob, spread_ok = consensus_spread(feature_row, spread, we_cover_favorite, in_house_spread, 0.5, league="ncaab") if feature_row is not None else (0.5, True)
-        # Calibrated P(cover): logistic using raw model edge (pred_margin - market_spread), if params available
+        spread_prob = None
+        # P(home covers) from the walk-forward fit. edge = pred_margin + home line.
         calibrated_p_cover = None
         if cover_prob_params is not None and pred_margin is not None:
-            edge_for_prob = pred_margin - market_spread
+            edge_for_prob = pred_margin + market_spread
             k = cover_prob_params["k"]
             intercept = cover_prob_params["intercept"]
             z = k * edge_for_prob + intercept
@@ -945,20 +1247,42 @@ def main() -> None:
         elif margin_for_edge is not None:
             we_pick_favorite = (pick_spread == "Home" and market_spread <= 0) or (pick_spread == "Away" and market_spread > 0)
             spread_prob = spread_cover_prob_from_margins(margin_for_edge, market_spread, we_pick_favorite)
-        over_prob, tot_ok = consensus_totals(feature_row, total, True, total, "ncaab", 0.5) if feature_row is not None and total else (0.5, True)
-        under_prob = 1.0 - over_prob if total else 0.5
-        # Kelly stake from P(cover): full Kelly = (p * decimal_odds - 1) / (decimal_odds - 1); use 25% fractional, cap stake 0.5–5%
-        p_cover_for_kelly = (calibrated_p_cover if pick_spread == "Home" else (1.0 - calibrated_p_cover)) if calibrated_p_cover is not None else spread_prob
-        denom = DECIMAL_ODDS_110 - 1.0
-        kelly_fraction_raw = (p_cover_for_kelly * DECIMAL_ODDS_110 - 1.0) / denom if denom and denom > 0 else 0.0
-        kelly_fraction_raw = max(0.0, kelly_fraction_raw)
-        kelly_fraction = kelly_fraction_raw * KELLY_FRACTION_PCT
-        suggested_stake_pct = max(SUGGESTED_STAKE_PCT_MIN, min(SUGGESTED_STAKE_PCT_MAX, kelly_fraction * 100.0))
+        over_prob = None
+        # Kelly uses the picked side's spread price. No price -> null stake, never assume -110.
+        home_spread_price = _num_or_nan(row.get("Home_Spread_Price"))
+        away_spread_price = _num_or_nan(row.get("Away_Spread_Price"))
+        if pick_spread == "Home":
+            picked_price = home_spread_price
+        elif pick_spread == "Away":
+            picked_price = away_spread_price
+        else:
+            picked_price = float("nan")
+        decimal_odds = _american_to_decimal(picked_price) if pick_spread in ("Home", "Away") else None
+        p_cover_for_kelly = None
+        if pick_spread == "Home" and calibrated_p_cover is not None:
+            p_cover_for_kelly = calibrated_p_cover
+        elif pick_spread == "Away" and calibrated_p_cover is not None:
+            p_cover_for_kelly = 1.0 - calibrated_p_cover
+        elif spread_prob is not None and pick_spread in ("Home", "Away"):
+            p_cover_for_kelly = spread_prob
+        kelly_fraction = None
+        suggested_stake_pct = None
+        if pick_spread in ("Home", "Away") and (decimal_odds is None or p_cover_for_kelly is None):
+            print(
+                f"WARNING: no spread price for {pick_spread} {away_raw} @ {home_raw}; Kelly left null (not -110).",
+                file=sys.stderr,
+            )
+        elif decimal_odds is not None and p_cover_for_kelly is not None:
+            denom = decimal_odds - 1.0
+            kelly_fraction_raw = (p_cover_for_kelly * decimal_odds - 1.0) / denom if denom > 0 else 0.0
+            kelly_fraction_raw = max(0.0, kelly_fraction_raw)
+            kelly_fraction = kelly_fraction_raw * KELLY_FRACTION_PCT
+            suggested_stake_pct = max(SUGGESTED_STAKE_PCT_MIN, min(SUGGESTED_STAKE_PCT_MAX, kelly_fraction * 100.0))
         # Confidence bands: use calibrated P(cover) when available; else fall back to edge-based bands
-        if calibrated_p_cover is not None:
-            if calibrated_p_cover >= 0.65:
+        if p_cover_for_kelly is not None:
+            if p_cover_for_kelly >= 0.65:
                 confidence = "High"
-            elif calibrated_p_cover >= 0.57:
+            elif p_cover_for_kelly >= 0.57:
                 confidence = "Medium"
             else:
                 confidence = "Low"
@@ -1003,6 +1327,11 @@ def main() -> None:
                     reliability_flag = LOW_RELIABILITY_FLAG
             except (TypeError, ValueError):
                 pass
+        # Shadow output does not use the T-Rank cover-probability fit or Kelly.
+        confidence = "uncalibrated"
+        kelly_fraction = None
+        suggested_stake_pct = None
+        spread_prob = None
         start_time = _game_start_from_row(row, game_date, time_col) or _espn_start_time_for_match(espn_start_times, home, away)
         if start_time and not start_time.endswith("Z") and "+" not in start_time:
             try:
@@ -1035,14 +1364,24 @@ def main() -> None:
             "Spread_Prob": spread_prob,
             "Over_Prob": over_prob,
             "Pick_Spread": pick_spread,
-            "Pick_Total": "Over" if over_prob > 0.5 else "Under",
+            "Pick_Total": None,
             "Reliability_Flag": reliability_flag,
             "start_time": start_time,
             "Is_Neutral": is_neutral,
+            "Spread_Price": None if pd.isna(picked_price) else int(round(picked_price)),
+            "Home_Spread_Price": None if pd.isna(_num_or_nan(row.get("Home_Spread_Price"))) else int(round(float(row.get("Home_Spread_Price")))),
+            "Away_Spread_Price": None if pd.isna(_num_or_nan(row.get("Away_Spread_Price"))) else int(round(float(row.get("Away_Spread_Price")))),
+            "Event_Id": str(row.get("Event_Id") or ""),
             "Kelly_Fraction": kelly_fraction,
             "Suggested_Stake_Pct": suggested_stake_pct,
+            "shadow": True,
+            "build_status": "shadow",
             "_feature_row": feature_row,
         })
+    _warn_missing_model_features(
+        [r.get("_feature_row") for r in results],
+        model_feature_columns,
+    )
     # Totals model: predicted total and edge vs market; recommend Over/Under if |edge| > 3
     if totals_model_payload is not None and results:
         totals_model, totals_feature_columns, totals_bias_correction = totals_model_payload
@@ -1291,10 +1630,14 @@ def main() -> None:
         reliability_note = f"  [{r.get('Reliability_Flag')}]" if r.get("Reliability_Flag") else ""
         pick_str = r["Pick_Spread"] if r["Pick_Spread"] != "Skip" else "Skip (no pick)"
         if USE_MARKET_BLEND and bm is not None:
-            print(f"  Market (home): {r['Market_Spread']:+.1f}   Pred (raw): {pm}   Blended: {bm_str}   Edge: {edge_str} pts   Confidence: {r['Confidence']}   P(cover): {r['Spread_Prob']:.2f}  → {pick_str}{reliability_note}")
+            print(f"  Market (home): {r['Market_Spread']:+.1f}   Pred (raw): {pm}   Blended: {bm_str}   Edge: {edge_str} pts   Cover prob/Kelly: uncalibrated  → {pick_str}{reliability_note}")
         else:
-            print(f"  Market (home): {r['Market_Spread']:+.1f}   Pred (home): {pm}   Edge: {edge_str} pts   Confidence: {r['Confidence']}   P(cover): {r['Spread_Prob']:.2f}  → {pick_str}{reliability_note}")
-        print(f"  Total: {r['Over_Under']:.1f}  P(Over): {r['Over_Prob']:.2f}  → {r['Pick_Total']}\n")
+            print(f"  Market (home): {r['Market_Spread']:+.1f}   Pred (home): {pm}   Edge: {edge_str} pts   Cover prob/Kelly: uncalibrated  → {pick_str}{reliability_note}")
+        ou = r.get("Over_Under")
+        ou_str = f"{ou:.1f}" if isinstance(ou, (int, float)) and not pd.isna(ou) else "—"
+        over_p = r.get("Over_Prob")
+        over_str = f"{over_p:.2f}" if isinstance(over_p, (int, float)) and not pd.isna(over_p) else "—"
+        print(f"  Total: {ou_str}  P(Over): {over_str}  → {r.get('Pick_Total') or '—'}  shadow=True\n")
     if value_plays:
         header = "--- Value Plays Summary (|edge| > 3 pts) ---"
         print(header)
@@ -1325,10 +1668,13 @@ def main() -> None:
     # Save value plays to historical performance CSV (2026 date, with new columns)
     save_all = "--save-all-games" in sys.argv
     n_saved = _save_historical_performance(results, value_plays, path, game_date, all_games=save_all)
+    _write_ncaab_decision_log(results, value_plays_set, game_date, odds_captured_at)
+    n_archived = _archive_locked_plays(value_plays, game_date, odds_captured_at)
     n_home_final = sum(1 for r in value_plays if r.get("Pick_Spread") == "Home")
     n_away_final = len(value_plays) - n_home_final
     pct_home_final = (100.0 * n_home_final / len(value_plays)) if value_plays else 0
     print(f"\nSUCCESS: [{n_saved}] picks saved to historical_betting_performance.csv for {game_date}.")
+    print(f"play_history: archived {n_archived} shadow play(s) for {game_date}.")
     print(f"FINAL HOME/AWAY RATIO: {n_home_final} Home / {n_away_final} Away  ({pct_home_final:.0f}% Home).")
 
     # Totals value plays: |Totals_Edge| > 3
@@ -1337,8 +1683,103 @@ def main() -> None:
         key=lambda x: abs(x.get("Totals_Edge") or 0),
         reverse=True,
     )
+    _print_slate_report(results, value_plays)
+    if not results:
+        print("No games predicted (unmatched, unknown neutral, or NaN features). Cache left unchanged.", file=sys.stderr)
+        sys.exit(1)
     # Write value plays (spread + totals) to dashboard cache
     _write_value_plays_cache(value_plays, totals_plays, path, game_date)
+    if "--lock" in sys.argv:
+        _write_slate_lock(game_date)
+        print(f"Locked picks for {game_date}. Later runs will not replace them.")
+
+
+def _archive_locked_plays(value_plays: list[dict], game_date: str, odds_captured_at: str | None) -> int:
+    """Write each shadow play to play_history. A locking run replaces earlier unlocked rows for that date."""
+    from engine.play_history import archive_ncaab_shadow_plays, clear_ncaab_shadow_plays
+
+    if "--lock" in sys.argv:
+        clear_ncaab_shadow_plays(game_date)
+    rows = []
+    for play in value_plays:
+        pick = str(play.get("Pick_Spread") or "")
+        if pick not in ("Home", "Away"):
+            continue
+        home = str(play.get("Home") or "").strip()
+        away = str(play.get("Away") or "").strip()
+        try:
+            market_spread = float(play["Market_Spread"])
+        except (TypeError, ValueError):
+            continue
+        if pick == "Home":
+            side, line = home, market_spread
+        else:
+            side, line = away, -market_spread
+        rows.append(
+            {
+                "game_date": game_date,
+                "home_team": home,
+                "away_team": away,
+                "recommended_side": side,
+                "spread_or_total": line,
+                "blended_edge": play.get("Edge"),
+                "raw_model_margin": play.get("Pred_Margin"),
+                "market_spread": market_spread,
+                "price": play.get("Spread_Price"),
+                "odds_captured_at": odds_captured_at,
+                "build_status": "shadow",
+            }
+        )
+    return archive_ncaab_shadow_plays(rows)
+
+
+def _write_ncaab_decision_log(
+    results: list[dict],
+    value_plays_set: set,
+    game_date: str,
+    odds_captured_at: str | None,
+) -> None:
+    """One row per scored game, plays and skips."""
+    if not results:
+        return
+    from engine.ncaab_decision_log import write_ncaab_decision_log
+
+    run_timestamp = datetime.now(timezone.utc).isoformat()
+    rows = []
+    for play in results:
+        home = str(play.get("Home") or "")
+        away = str(play.get("Away") or "")
+        is_play = (home, away) in value_plays_set
+        event_id = str(play.get("Event_Id") or "").strip() or f"{away}|{home}"
+        neutral = play.get("Is_Neutral")
+        rows.append(
+            {
+                "run_timestamp": run_timestamp,
+                "game_date": game_date,
+                "event_id": event_id,
+                "away_team": away,
+                "home_team": home,
+                "market_spread": play.get("Market_Spread"),
+                "home_price": play.get("Home_Spread_Price"),
+                "away_price": play.get("Away_Spread_Price"),
+                "raw_model_margin": play.get("Pred_Margin"),
+                "blended_margin": play.get("Blended_Margin"),
+                "blended_edge": play.get("Edge"),
+                "pick_side": play.get("Pick_Spread"),
+                "is_play": is_play,
+                "odds_captured_at": odds_captured_at,
+                "shadow": True,
+                "build_status": "shadow" if is_play else "scored",
+                "is_neutral": neutral,
+                "margin_source": play.get("Margin_Source"),
+            }
+        )
+    try:
+        sequence, path = write_ncaab_decision_log(rows, game_date)
+    except Exception as exc:
+        print(f"NCAAB decision log failed: {exc}", file=sys.stderr)
+        return
+    print(f"decision_log: wrote run {sequence} ({len(rows)} games) to {path}")
 
 
 def _write_value_plays_cache(
@@ -1380,8 +1821,6 @@ def _write_value_plays_cache(
             pred_f = float(pred_margin) if pred_margin is not None else None
         except (TypeError, ValueError):
             pred_f = None
-        p_cover = r.get("Spread_Prob")
-        p_cover_pct_str = f"{p_cover * 100:.1f}%" if isinstance(p_cover, (int, float)) else None
         if pred_f is not None and spread_f is not None:
             abs_spread = abs(spread_f)
             pick_home = pick == "Home"
@@ -1399,16 +1838,12 @@ def _write_value_plays_cache(
             else:
                 take = f"take {selection} -{abs_spread:.1f}"
             reason = f"{proj} Market needs {abs_spread:.1f} — {take}."
-            if p_cover_pct_str:
-                reason += f" P(cover): {p_cover_pct_str}."
         else:
             edge_str = f"{edge_pts_f:+.1f}" if edge_pts_f is not None else "—"
             if point_str != "—":
                 reason = f"Model favors {selection} ({point_str}) — Edge {edge_str} pts."
             else:
                 reason = f"Model favors {selection}."
-            if p_cover_pct_str:
-                reason += f" P(cover): {p_cover_pct_str}."
         start_time_iso = r.get("start_time")
         if start_time_iso and str(start_time_iso).strip():
             try:
@@ -1423,31 +1858,29 @@ def _write_value_plays_cache(
                 start_time_display = "Today"
         else:
             start_time_display = "Today"
-        suggested_pct = r.get("Suggested_Stake_Pct")
-        try:
-            suggested_pct = float(suggested_pct) if suggested_pct is not None else None
-        except (TypeError, ValueError):
-            suggested_pct = None
         value_plays_list.append({
             "League": "NCAAB",
             "Event": f"{away} @ {home}",
             "Selection": selection,
             "Market": "Spread",
-            "Odds": -110,
+            "Odds": r.get("Spread_Price"),
+            "shadow": True,
+            "build_status": "shadow",
             "Value (%)": round(value_pct, 2),
             "point": point_picked,
             "Point": point_picked,
             "Edge_pts": round(edge_pts_f, 1) if edge_pts_f is not None else None,
-            "Spread_Prob": round(float(p_cover), 3) if isinstance(p_cover, (int, float)) else None,
+            "Spread_Prob": None,
             "Recommended Stake": None,
-            "Suggested_Stake_Pct": round(suggested_pct, 2) if suggested_pct is not None else None,
-            "Kelly_Fraction": round(r.get("Kelly_Fraction", 0), 6) if r.get("Kelly_Fraction") is not None else None,
+            "Suggested_Stake_Pct": None,
+            "Kelly_Fraction": None,
+            "cover_prob_kelly": "uncalibrated",
             "Injury Alert": "—",
             "Start Time": start_time_display,
             "start_time": start_time_iso,
             "home_team": home,
             "away_team": away,
-            "confidence_tier": str(r.get("Confidence", "Medium")).strip() or "Medium",
+            "confidence_tier": "uncalibrated",
             "reason": reason,
             "reasoning_summary": reason,
         })
@@ -1525,17 +1958,22 @@ def _write_value_plays_cache(
             pick["League"] = f"NCAAB Totals Pick {i + 1}"
             potd_picks[f"NCAAB Totals Pick {i + 1}"] = pick
 
+    source = "the_odds_api" if odds_path.name == LIVE_ODDS_PATH.name else "manual_csv"
     payload = {
         "value_plays": value_plays_list,
         "totals_plays": totals_plays_list,
         "potd_picks": potd_picks,
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "odds_source_meta": {"source": "manual_odds", "odds_file": odds_path.name},
+        "odds_source_meta": {"source": source, "odds_file": odds_path.name, "shadow": True},
         "value_plays_flagged_count": 0,
+        "shadow": True,
+        "build_status": "shadow",
     }
-    with open(cache_path, "w") as f:
+    tmp_path = cache_path.with_suffix(".json.tmp")
+    with open(tmp_path, "w") as f:
         json.dump(payload, f, indent=2)
-    print(f"Wrote {len(value_plays_list)} spread + {len(totals_plays_list)} totals plays to {cache_path.relative_to(APP_ROOT)} (cache overwritten with this run only).")
+    os.replace(tmp_path, cache_path)
+    print(f"Wrote {len(value_plays_list)} spread + {len(totals_plays_list)} totals plays to {cache_path.relative_to(APP_ROOT)} (shadow=True).")
 
 
 def _save_historical_performance(
@@ -1551,7 +1989,8 @@ def _save_historical_performance(
     columns = [
         "Date", "Odds_File", "Home", "Away", "Home_BARTHAG", "Away_BARTHAG", "Market_Spread", "Pred_Margin", "Pick_Spread",
         "Confidence_Level", "Edge_Points", "Has_Rebound_Advantage", "Spread_Prob", "Over_Under", "Pick_Total",
-        "Kelly_Fraction", "Suggested_Stake_Pct",
+        "Kelly_Fraction", "Suggested_Stake_Pct", "build_status",
+        "Line_Source", "Closing_Spread", "CLV_Pts",
     ]
     # Use 2026 in Odds_File display name to match stats year (e.g. March_07_2026_Odds.csv)
     try:
@@ -1572,14 +2011,18 @@ def _save_historical_performance(
             "Market_Spread": r["Market_Spread"],
             "Pred_Margin": r["Pred_Margin"],
             "Pick_Spread": r["Pick_Spread"],
-            "Confidence_Level": r["Confidence"],
+            "Confidence_Level": "uncalibrated",
             "Edge_Points": r["Edge"],
             "Has_Rebound_Advantage": bool(r.get("Rebounding_Star", False)),
-            "Spread_Prob": r["Spread_Prob"],
+            "Spread_Prob": None,
             "Over_Under": r["Over_Under"],
             "Pick_Total": r["Pick_Total"],
-            "Kelly_Fraction": r.get("Kelly_Fraction"),
-            "Suggested_Stake_Pct": r.get("Suggested_Stake_Pct"),
+            "Kelly_Fraction": None,
+            "Suggested_Stake_Pct": None,
+            "build_status": "shadow",
+            "Line_Source": "odds_api_pick",
+            "Closing_Spread": None,
+            "CLV_Pts": None,
         })
     if not rows:
         return 0
@@ -1589,13 +2032,25 @@ def _save_historical_performance(
         for c in columns:
             if c not in existing.columns:
                 existing[c] = None
-        for c in ("Actual_Margin", "ATS_Result", "Walters_Agreement", "Bracket_Sim_Pick"):
+        for c in ("Actual_Margin", "ATS_Result", "Walters_Agreement", "Bracket_Sim_Pick", "Closing_Spread", "CLV_Pts"):
             if c not in df_new.columns and c in existing.columns:
                 df_new[c] = None
-        # Keep only one set of plays per date: drop any existing rows with today's date before appending
+        # A re-predict must not wipe a grade or a close already stored for this game.
+        keep_cols = [c for c in ("Actual_Margin", "ATS_Result", "Closing_Spread", "CLV_Pts") if c in existing.columns]
         if "Date" in existing.columns:
             existing["Date"] = existing["Date"].astype(str).str.strip()
-            existing = existing[existing["Date"] != game_date]
+        if keep_cols and "Home" in existing.columns and "Away" in existing.columns:
+            prior = existing[existing["Date"] == game_date][["Home", "Away"] + keep_cols].drop_duplicates(["Home", "Away"], keep="last")
+            df_new = df_new.drop(columns=keep_cols, errors="ignore").merge(prior, on=["Home", "Away"], how="left")
+        # Replace today's countable rows. Keep rows tagged invalid so they never re-enter the record.
+        if "Date" in existing.columns:
+            existing["Date"] = existing["Date"].astype(str).str.strip()
+            if "build_status" not in existing.columns:
+                existing["build_status"] = None
+            invalid_today = (existing["Date"] == game_date) & (
+                existing["build_status"].astype(str) == "invalid_nan_features"
+            )
+            existing = existing[(existing["Date"] != game_date) | invalid_today]
         df_new = df_new[[c for c in df_new.columns]]
         combined = pd.concat([existing, df_new], ignore_index=True, sort=False)
     else:

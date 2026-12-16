@@ -88,7 +88,12 @@ def _ensure_models_dir() -> Path:
     return MODELS_DIR
 
 
-def _select_features(df: pd.DataFrame, columns: list[str]) -> tuple[pd.DataFrame, list[str]]:
+def _select_features(
+    df: pd.DataFrame,
+    columns: list[str],
+    *,
+    missing_fill: float | None = 0.0,
+) -> tuple[pd.DataFrame, list[str]]:
     """
     Return a feature matrix with exactly the requested columns in order, filling any
     missing features with 0. This keeps XGBoost happy when feature_names must match
@@ -101,14 +106,13 @@ def _select_features(df: pd.DataFrame, columns: list[str]) -> tuple[pd.DataFrame
     used: list[str] = []
     for c in columns:
         if c in df.columns:
-            col = df[c]
-            if col.dtype in (np.float64, np.int64, np.float32, np.int32):
-                data[c] = col.fillna(0.0).astype(float)
-            else:
-                data[c] = pd.to_numeric(col, errors="coerce").fillna(0.0).astype(float)
+            col = pd.to_numeric(df[c], errors="coerce")
+            if missing_fill is not None:
+                col = col.fillna(missing_fill)
+            data[c] = col.astype(float)
         else:
-            # Feature not present in df: create a zero column so feature_names match model
-            data[c] = pd.Series([0.0] * n_rows, index=df.index, dtype=float)
+            fill = np.nan if missing_fill is None else float(missing_fill)
+            data[c] = pd.Series([fill] * n_rows, index=df.index, dtype=float)
         used.append(c)
     X = pd.DataFrame(data, index=df.index, columns=columns)
     return X, used
@@ -432,6 +436,8 @@ def get_spread_predicted_margin(
     league: Optional[str] = None,
     home_team: Optional[str] = None,
     away_team: Optional[str] = None,
+    *,
+    missing_fill: float | None = 0.0,
 ) -> Optional[float]:
     """
     Return the model's predicted margin (home - away) for the spread, or None.
@@ -457,7 +463,7 @@ def get_spread_predicted_margin(
         return None
     model = payload["model"]
     cols = payload.get("feature_columns", [])
-    X, _ = _select_features(pd.DataFrame([row]), cols)
+    X, _ = _select_features(pd.DataFrame([row]), cols, missing_fill=missing_fill)
     if X.empty:
         logging.getLogger(__name__).warning("Missing features for %s", _team_label())
         return None

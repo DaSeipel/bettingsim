@@ -1,0 +1,979 @@
+{
+  "fetched_at_utc": "2026-12-16T03:15:47.916089Z",
+  "odds_captured_at": "2026-12-16T03:15:47.916089Z",
+  "sport_key": "basketball_ncaab",
+  "source": "the_odds_api",
+  "bookmaker_title": "TheOddsAPI consensus (median, US books)",
+  "games_date_et": "2026-12-15",
+  "season": 2027,
+  "games": [
+    {
+      "event_id": "0d39c8a6c2d8f2be3fa8d9c036291135",
+      "commence_time": "2026-12-16T23:00:00Z",
+      "home_team": "Columbia Lions",
+      "away_team": "Norfolk St Spartans",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -12.5,
+        "home_price": -110,
+        "away_point": 12.5,
+        "away_price": -109
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "0b210170c11ad79abd878cc29b80a54c",
+      "commence_time": "2026-12-16T23:00:00Z",
+      "home_team": "Georgia Bulldogs",
+      "away_team": "West Georgia Wolves",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -31.5,
+        "home_price": -110,
+        "away_point": 31.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "770069fe11019e352e1d0e73da77840c",
+      "commence_time": "2026-12-16T23:30:00Z",
+      "home_team": "Buffalo Bulls",
+      "away_team": "Akron Zips",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 4.5,
+        "home_price": -111,
+        "away_point": -4.5,
+        "away_price": -106
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "99243c7f9e1dbc05fadd5f9eeef9bbca",
+      "commence_time": "2026-12-16T23:30:00Z",
+      "home_team": "Temple Owls",
+      "away_team": "Dartmouth Big Green",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -10.0,
+        "home_price": -110,
+        "away_point": 10.0,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "db1820c0f174726bfde96826d1856799",
+      "commence_time": "2026-12-16T23:30:00Z",
+      "home_team": "Georgetown Hoyas",
+      "away_team": "Sacred Heart Pioneers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -22.5,
+        "home_price": -106,
+        "away_point": 22.5,
+        "away_price": -114
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "bfcd465ce0b4f3b26eba852fddb40e69",
+      "commence_time": "2026-12-16T23:30:00Z",
+      "home_team": "Penn State Nittany Lions",
+      "away_team": "Tenn-Martin Skyhawks",
+      "is_neutral": null,
+      "spread": {
+        "home_point": -7.5,
+        "home_price": -115,
+        "away_point": 7.5,
+        "away_price": -105
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "a0650968feefaf4b43f6c466c7a44050",
+      "commence_time": "2026-12-16T23:30:00Z",
+      "home_team": "Rutgers Scarlet Knights",
+      "away_team": "Saint Peter's Peacocks",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -23.5,
+        "home_price": -110,
+        "away_point": 23.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "bd1ff81ba9c728326c091d9a97660538",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "South Florida Bulls",
+      "away_team": "Alabama Crimson Tide",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 7.0,
+        "home_price": -105,
+        "away_point": -7.0,
+        "away_price": -115
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "bd4a008c93901f59cd2d1bcd340a0548",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "West Florida Argonauts",
+      "away_team": "Alabama St Hornets",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -3.5,
+        "home_price": -115,
+        "away_point": 3.5,
+        "away_price": -104
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "35a2be91cee6b1e46f81cdca993942da",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "St. Bonaventure Bonnies",
+      "away_team": "Albany Great Danes",
+      "is_neutral": null,
+      "spread": {
+        "home_point": -19.5,
+        "home_price": -118,
+        "away_point": 19.5,
+        "away_price": -102
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "92a9e1a9a2851cf60ef9a2ecf9206182",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Miami Hurricanes",
+      "away_team": "Alcorn St Braves",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -45.5,
+        "home_price": -113,
+        "away_point": 45.5,
+        "away_price": -109
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "5ed4a21cc3de82f1403baa11bb6973d3",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Ball State Cardinals",
+      "away_team": "Ohio Bobcats",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 4.5,
+        "home_price": -113,
+        "away_point": -4.5,
+        "away_price": -105
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "978b207186cce9d642900761420f7cfc",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Bowling Green Falcons",
+      "away_team": "Miami (OH) RedHawks",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 2.5,
+        "home_price": -115,
+        "away_point": -2.5,
+        "away_price": -103
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "16afaa64db13f295da5bb4ee2dc22c97",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Butler Bulldogs",
+      "away_team": "South Carolina Upstate Spartans",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -23.0,
+        "home_price": -110,
+        "away_point": 23.0,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "bc3eb4f753c3d43df80a268df5eb8a9a",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Syracuse Orange",
+      "away_team": "Canisius Golden Griffins",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -31.0,
+        "home_price": -111,
+        "away_point": 31.0,
+        "away_price": -108
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "5a6fcf2e596c7207f2c877abed1fabdc",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "North Florida Ospreys",
+      "away_team": "Charleston Southern Buccaneers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -2.5,
+        "home_price": -114,
+        "away_point": 2.5,
+        "away_price": -104
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "67c275ef445dd1b392f8825eb6dbdf17",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Georgia Southern Eagles",
+      "away_team": "Coastal Carolina Chanticleers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -2.5,
+        "home_price": -110,
+        "away_point": 2.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "2d4dc7d7f7caafd393fee14da5cf4cf5",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Elon Phoenix",
+      "away_team": "Longwood Lancers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -4.5,
+        "home_price": -105,
+        "away_point": 4.5,
+        "away_price": -111
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "4f291fc77d40e653f1eba2d3abdeb7c7",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "UCF Knights",
+      "away_team": "Florida Int'l Golden Panthers",
+      "is_neutral": null,
+      "spread": {
+        "home_point": -16.5,
+        "home_price": -115,
+        "away_point": 16.5,
+        "away_price": -105
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "9667b2ce701e57d2ee83aabf7505f5b6",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Florida St Seminoles",
+      "away_team": "Jacksonville Dolphins",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -23.5,
+        "home_price": -110,
+        "away_point": 23.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "59ee9eccb57e35e8adb460ddef0a3040",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "James Madison Dukes",
+      "away_team": "Georgia St Panthers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -8.0,
+        "home_price": -105,
+        "away_point": 8.0,
+        "away_price": -113
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "78863275b7ecddfe7a953429adbabf83",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Marshall Thundering Herd",
+      "away_team": "Old Dominion Monarchs",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -2.5,
+        "home_price": -110,
+        "away_point": 2.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "fc16c41ec152fa17594f81047e5aea17",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Saint Joseph's Hawks",
+      "away_team": "Maryland-Eastern Shore Hawks",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -27.5,
+        "home_price": -111,
+        "away_point": 27.5,
+        "away_price": -107
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "c9ca44e4c67dfa6c6b3fb19778b06c7e",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "West Virginia Mountaineers",
+      "away_team": "Northern Arizona Lumberjacks",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -28.5,
+        "home_price": -105,
+        "away_point": 28.5,
+        "away_price": -115
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "df63309ea54cf8e0f51684e047c10eab",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Toledo Rockets",
+      "away_team": "Oakland Golden Grizzlies",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -5.5,
+        "home_price": -107,
+        "away_point": 5.5,
+        "away_price": -112
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "aa1b17a07ae294b3058b4d7f8d29e7db",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Queens University Royals",
+      "away_team": "UNC Asheville Bulldogs",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -9.0,
+        "home_price": -113,
+        "away_point": 9.0,
+        "away_price": -106
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "e074e494a79b2ffc3d17ab13956c7fdb",
+      "commence_time": "2026-12-17T00:00:00Z",
+      "home_team": "Wright St Raiders",
+      "away_team": "Stetson Hatters",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -17.0,
+        "home_price": -110,
+        "away_point": 17.0,
+        "away_price": -109
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "4df48d2e86c5c539dadb78a869bccf61",
+      "commence_time": "2026-12-17T00:30:00Z",
+      "home_team": "Chattanooga Mocs",
+      "away_team": "South Carolina St Bulldogs",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -13.5,
+        "home_price": -109,
+        "away_point": 13.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "ef6578ae39d519b9df4a9232a6711f3c",
+      "commence_time": "2026-12-17T00:30:00Z",
+      "home_team": "Western Kentucky Hilltoppers",
+      "away_team": "Lipscomb Bisons",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -14.5,
+        "home_price": -108,
+        "away_point": 14.5,
+        "away_price": -112
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "6d2aee0f02711c56dbf46092ea388a29",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Arkansas St Red Wolves",
+      "away_team": "South Alabama Jaguars",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -6.5,
+        "home_price": -110,
+        "away_point": 6.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "8a16eaa7faff2b27d17e82645b5de153",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Southern Indiana Screaming Eagles",
+      "away_team": "Bellarmine Knights",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 3.0,
+        "home_price": -106,
+        "away_point": -3.0,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "9e6564fc834a2f53a556cb914be354f3",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Louisiana Ragin' Cajuns",
+      "away_team": "UL Monroe Warhawks",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -8.5,
+        "home_price": -115,
+        "away_point": 8.5,
+        "away_price": -102
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "96ecf1a356a006fb09e516bfdb228990",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Northwestern Wildcats",
+      "away_team": "Mercyhurst Lakers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -15.5,
+        "home_price": -110,
+        "away_point": 15.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "e0fd44b2b3741aec12e78e5779783359",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Tennessee Volunteers",
+      "away_team": "Morehead St Eagles",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -31.5,
+        "home_price": -110,
+        "away_point": 31.5,
+        "away_price": -108
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "1487b768fe2ff0f35771f226f07bfcbd",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "North Texas Mean Green",
+      "away_team": "Winthrop Eagles",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -14.5,
+        "home_price": -108,
+        "away_point": 14.5,
+        "away_price": -111
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "7cfc39abd3a0663966fb5db36c3f3d2c",
+      "commence_time": "2026-12-17T01:00:00Z",
+      "home_team": "Oklahoma St Cowboys",
+      "away_team": "Oral Roberts Golden Eagles",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -24.5,
+        "home_price": -105,
+        "away_point": 24.5,
+        "away_price": -115
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "af8483d8a7159f73fddd74979251ea1a",
+      "commence_time": "2026-12-17T01:30:00Z",
+      "home_team": "Troy Trojans",
+      "away_team": "Louisiana Tech Bulldogs",
+      "is_neutral": false,
+      "spread": {
+        "home_point": 1.5,
+        "home_price": -110,
+        "away_point": -1.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "4683e5b0b61c5196253ad79412294d47",
+      "commence_time": "2026-12-17T01:30:00Z",
+      "home_team": "Minnesota Golden Gophers",
+      "away_team": "Texas Southern Tigers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -30.5,
+        "home_price": -110,
+        "away_point": 30.5,
+        "away_price": -109
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "f35c65fab6966da6e008ef09d7b72f6f",
+      "commence_time": "2026-12-17T01:30:00Z",
+      "home_team": "Texas State Bobcats",
+      "away_team": "San Francisco Dons",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -9.5,
+        "home_price": -110,
+        "away_point": 9.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "c8dd4830445257c753e0753651dfd444",
+      "commence_time": "2026-12-17T02:00:00Z",
+      "home_team": "Boise State Broncos",
+      "away_team": "Utah Valley Wolverines",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -15.5,
+        "home_price": -113,
+        "away_point": 15.5,
+        "away_price": -105
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "f933b445b3cb210d539c10a25ba23092",
+      "commence_time": "2026-12-17T02:00:00Z",
+      "home_team": "Louisville Cardinals",
+      "away_team": "LIU Sharks",
+      "is_neutral": null,
+      "spread": {
+        "home_point": -32.5,
+        "home_price": -105,
+        "away_point": 32.5,
+        "away_price": -114
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "37890d5f774a31f9941a2c4a66062aa6",
+      "commence_time": "2026-12-17T02:00:00Z",
+      "home_team": "Texas Longhorns",
+      "away_team": "Memphis Tigers",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -15.5,
+        "home_price": -110,
+        "away_point": 15.5,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "de93a1b1ee596699cf7908e578f4a3c9",
+      "commence_time": "2026-12-17T02:00:00Z",
+      "home_team": "Utah Utes",
+      "away_team": "Portland Pilots",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -11.5,
+        "home_price": -105,
+        "away_point": 11.5,
+        "away_price": -115
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    },
+    {
+      "event_id": "bcf875df0c5d4bfa6c27654eead8bec2",
+      "commence_time": "2026-12-17T03:30:00Z",
+      "home_team": "Oregon Ducks",
+      "away_team": "Southern Jaguars",
+      "is_neutral": false,
+      "spread": {
+        "home_point": -27.0,
+        "home_price": -108,
+        "away_point": 27.0,
+        "away_price": -110
+      },
+      "moneyline": {
+        "home_odds": null,
+        "away_odds": null
+      },
+      "total": {
+        "line": null,
+        "over_odds": null,
+        "under_odds": null
+      }
+    }
+  ]
+}

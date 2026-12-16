@@ -40,6 +40,12 @@ def parse_date(s: Any) -> Optional[datetime]:
     return None
 
 
+def ncaab_season(on_date: Optional[date] = None) -> int:
+    """NCAAB season key (spring year). October or later belongs to next year's season."""
+    on_date = on_date or date.today()
+    return on_date.year + 1 if on_date.month >= 10 else on_date.year
+
+
 def game_season_from_date(game_date: Any) -> Optional[int]:
     """
     Derive season (end year) from game_date. Oct+ -> next year; else current year.

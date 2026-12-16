@@ -21,12 +21,13 @@ if str(APP_ROOT) not in sys.path:
 
 import pandas as pd
 
-from engine.utils import game_season_from_date
+from engine.utils import game_season_from_date, ncaab_season
 
 NCAAB_DIR = APP_ROOT / "data" / "ncaab"
 HISTORICAL_GAMES_PATH = NCAAB_DIR / "historical_games.csv"
-OUTPUT_PATH = NCAAB_DIR / "current_form_2026.csv"
-CURRENT_SEASON = 2026
+CURRENT_SEASON = ncaab_season()
+SEASON_GAMES_PATH = NCAAB_DIR / f"season_games_{CURRENT_SEASON}.csv"
+OUTPUT_PATH = NCAAB_DIR / f"current_form_{CURRENT_SEASON}.csv"
 
 
 def _normalize_team_name(s: str) -> str:
@@ -36,11 +37,12 @@ def _normalize_team_name(s: str) -> str:
 
 
 def main() -> None:
-    if not HISTORICAL_GAMES_PATH.exists():
-        print(f"Missing {HISTORICAL_GAMES_PATH}", file=sys.stderr)
+    source = SEASON_GAMES_PATH if SEASON_GAMES_PATH.exists() else None
+    if source is None:
+        print(f"Missing {SEASON_GAMES_PATH}. Run scripts/fetch_ncaab_season_games.py.", file=sys.stderr)
         sys.exit(1)
 
-    games = pd.read_csv(HISTORICAL_GAMES_PATH)
+    games = pd.read_csv(source)
     games["date"] = pd.to_datetime(games["date"], errors="coerce")
     games = games.dropna(subset=["date"])
     games["season"] = games["date"].apply(lambda d: game_season_from_date(d))

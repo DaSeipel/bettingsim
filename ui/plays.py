@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Callable
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import streamlit as st
 
 from ui.config import season_note, sport_is_in_season
+
+_LOCK_PATH = Path(__file__).resolve().parents[1] / "data" / "cache" / "ncaab_picks_lock.json"
 
 
 def render_ncaab_plays_tab(
@@ -28,7 +32,22 @@ def render_ncaab_plays_tab(
     if not sport_is_in_season("NCAAB"):
         st.caption(season_note("NCAAB"))
         return
-    st.caption("Today's NCAAB value plays ranked by edge. Picks powered by XGBoost multi-feature model.")
+    st.caption(
+        "Today's NCAAB value plays, shadow mode. Ranked by blended edge. "
+        "Cover probability and Kelly are uncalibrated and are not used."
+    )
+    locked_today = False
+    if _LOCK_PATH.exists():
+        try:
+            lock = json.loads(_LOCK_PATH.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            lock = {}
+        today_et = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+        locked_today = str(lock.get("game_date") or "") == today_et
+    if locked_today:
+        st.info("Today's picks are locked from the 11:00 ET run. Refresh will not replace them.")
+    if st.session_state.get("ncaab_slate_error"):
+        st.error("NCAAB refresh failed. The last good cache was kept.\n\n" + st.session_state["ncaab_slate_error"])
     ncaab_value = (
         value_plays_df[value_plays_df["League"] == "NCAAB"]
         if not value_plays_df.empty and "League" in value_plays_df.columns
@@ -36,28 +55,37 @@ def render_ncaab_plays_tab(
     )
     if already_started:
         st.caption(f"**{already_started}** play(s) already started — showing **{len(ncaab_value)}** remaining.")
-    if (odds_api_key or "").strip() and st.button(
+    if (odds_api_key or "").strip() and not locked_today and st.button(
         "Refresh",
         key="ncaab_refresh",
-        help="Run the value-plays pipeline and reload cache",
+        help="Fetch current-season ratings and NCAAB odds, then predict. A locked slate is left unchanged. Does not replace the cache if a step fails.",
     ):
-        script = Path(__file__).resolve().parents[1] / "scripts" / "run_pipeline_to_cache.py"
+        script = Path(__file__).resolve().parents[1] / "scripts" / "run_ncaab_slate.py"
         env = os.environ.copy()
         env["ODDS_API_KEY"] = odds_api_key.strip()
         try:
-            subprocess.run(
+            result = subprocess.run(
                 [sys.executable, str(script)],
                 cwd=str(script.parent.parent),
                 env=env,
                 timeout=300,
                 check=False,
                 shell=False,
+                capture_output=True,
+                text=True,
             )
         except subprocess.TimeoutExpired:
-            st.error("Pipeline timed out after 5 minutes.")
+            st.session_state["ncaab_slate_error"] = "NCAAB slate timed out after 5 minutes."
         except Exception as exc:
-            st.error(f"Pipeline error: {exc}")
-        st.rerun()
+            st.session_state["ncaab_slate_error"] = f"NCAAB slate error: {exc}"
+        else:
+            if result.returncode != 0:
+                detail = (result.stderr or result.stdout or "NCAAB slate failed").strip()
+                st.session_state["ncaab_slate_error"] = detail[-4000:]
+                st.error("NCAAB refresh failed. The last good cache was kept.\n\n" + st.session_state["ncaab_slate_error"])
+            else:
+                st.session_state.pop("ncaab_slate_error", None)
+                st.rerun()
 
     if ncaab_value.empty:
         st.caption("No qualifying NCAAB plays today.")
@@ -77,19 +105,22 @@ def render_ncaab_plays_tab(
         display["Market"] = display["Market"].map(
             lambda value: market_labels.get(value, value) if pd.notna(value) else value
         )
-    if "Recommended Stake" in display:
-        display = display.drop(columns=["Recommended Stake"])
-    drop = [
-        "League",
-        "Injury Alert",
-        "home_team",
-        "away_team",
-        "March context",
-        "Tournament Context",
+    if "point" in display:
+        display["Line"] = pd.to_numeric(display["point"], errors="coerce").map(
+            lambda value: f"{value:+.1f}" if pd.notna(value) else "—"
+        )
+    if "Edge_pts" in display:
+        display["Edge (pts)"] = pd.to_numeric(display["Edge_pts"], errors="coerce").map(
+            lambda value: f"{value:+.1f}" if pd.notna(value) else "—"
+        )
+    display["Cover prob / Kelly"] = "uncalibrated"
+    columns = [
+        name
+        for name in ("Event", "Selection", "Market", "Line", "Odds", "Edge (pts)", "Cover prob / Kelly", "Start Time")
+        if name in display.columns
     ]
-    display = display.drop(columns=[column for column in drop if column in display])
     st.dataframe(
-        display.rename(columns={"Event": "Game", "confidence_tier": "Confidence"}),
+        display[columns].rename(columns={"Event": "Game", "Selection": "Pick"}),
         use_container_width=True,
         hide_index=True,
     )
