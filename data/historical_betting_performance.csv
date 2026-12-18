@@ -113,3 +113,4 @@ Date,Odds_File,Home,Away,Market_Spread,Pred_Margin,Pick_Spread,Confidence_Level,
 2026-12-16,December_16_2027_Odds.csv,Saint Joseph's,Maryland Eastern Shore,-26.5,36.96966171264648,Home,uncalibrated,7.328763198852542,False,,,,0.6218660202655663,0.0417964179273803,,,,,36.0,Win,shadow,-26.5,0.0,odds_api_pick
 2026-12-16,December_16_2027_Odds.csv,Oregon,Southern,-27.5,22.074275970458984,Away,uncalibrated,-3.798006820678708,False,,,,0.7947575042204278,0.2301172545332222,,,,,15.0,Win,shadow,-27.0,0.5,odds_api_pick
 2026-12-16,December_16_2027_Odds.csv,Troy,Louisiana Tech,3.5,1.4929875135421753,Home,uncalibrated,3.4950912594795227,False,,,,0.4144318726981205,0.4386035511011814,,,,,-3.0,Win,shadow,3.5,0.0,odds_api_pick
+2026-12-17,December_17_2027_Odds.csv,Oklahoma,Jackson St.,-25.0,30.461828231811523,Home,uncalibrated,3.823279762268065,False,,,,0.7915535688769373,0.19265544339936316,,,,,,,shadow,,,odds_api_pick

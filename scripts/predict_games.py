@@ -1176,16 +1176,26 @@ def main() -> None:
             if locked_matchups:
                 print(f"Locked card already has {len(locked_matchups)} game(s); those will not be re-scored.")
     results = []
+    slate_skips: list[dict] = []
     used_kenpom = 0
     used_fallback = 0
     for _, row in df.iterrows():
         home_raw = str(row.get("Home_Team", "")).strip()
         away_raw = str(row.get("Away_Team", "")).strip()
         if home_raw not in name_map or away_raw not in name_map:
+            detail = "unmatched: " + ", ".join(
+                raw for raw in (home_raw, away_raw) if raw not in name_map
+            )
             if home_raw not in name_map:
                 print(f"UNMATCHED TEAM: {home_raw} — game skipped, not guessed", file=sys.stderr)
             if away_raw not in name_map:
                 print(f"UNMATCHED TEAM: {away_raw} — game skipped, not guessed", file=sys.stderr)
+            slate_skips.append({
+                "away": away_raw,
+                "home": home_raw,
+                "reason": "name",
+                "detail": detail,
+            })
             continue
         home = name_map[home_raw]
         away = name_map[away_raw]
@@ -1210,12 +1220,25 @@ def main() -> None:
         except (TypeError, ValueError):
             total = float("nan")
         is_neutral = _is_neutral_from_row(row)
+        neutral_source = "odds_file"
+        if is_neutral is None:
+            from engine.ncaab_names import resolve_neutral
+            commence = _parse_commence_utc(row.get("commence_time"))
+            tip_date = commence.astimezone(ZoneInfo("America/New_York")).date() if commence else game_date_obj
+            is_neutral, neutral_source = resolve_neutral(home_raw, away_raw, tip_date)
+            print(f"NEUTRAL {neutral_source}: {away_raw} @ {home_raw} -> {is_neutral}", flush=True)
         if is_neutral is None:
             print(
-                f"NEUTRAL UNKNOWN: {away_raw} @ {home_raw} — ESPN had no flag; "
-                "Barttorvik results have no venue or neutral column, so the game is left off the slate",
+                f"NEUTRAL UNKNOWN: {away_raw} @ {home_raw} — {neutral_source}; "
+                "ESPN neutralSite and the home-arena check both failed, so the game is left off the slate",
                 file=sys.stderr,
             )
+            slate_skips.append({
+                "away": away_raw,
+                "home": home_raw,
+                "reason": "neutral",
+                "detail": neutral_source,
+            })
             continue
         feature_row = _build_feature_row_from_kenpom(kenpom_df, home, away, season)
         used_kenpom_this_game = feature_row is not None
@@ -1769,6 +1792,7 @@ def main() -> None:
     # Save value plays to historical performance CSV (2026 date, with new columns)
     save_all = "--save-all-games" in sys.argv
     n_saved = _save_historical_performance(results, value_plays, path, game_date, all_games=save_all)
+    _write_slate_skips(game_date, slate_skips)
     _write_ncaab_decision_log(results, value_plays_set, game_date, odds_captured_at)
     n_archived = _archive_locked_plays(value_plays, game_date, odds_captured_at)
     n_home_final = sum(1 for r in value_plays if r.get("Pick_Spread") == "Home")
@@ -1793,6 +1817,20 @@ def main() -> None:
     if "--lock" in sys.argv:
         _write_slate_lock(game_date)
         print(f"Locked picks for {game_date}. Games already on the card were left as they are.")
+
+
+def _write_slate_skips(game_date: str, skips: list[dict]) -> None:
+    path = APP_ROOT / "data" / "cache" / "ncaab_slate_skips.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    names = sum(1 for row in skips if row.get("reason") == "name")
+    neutral = sum(1 for row in skips if row.get("reason") == "neutral")
+    payload = {
+        "game_date": game_date,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "skipped": skips,
+    }
+    path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(f"Skipped {len(skips)} game(s) ({names} names, {neutral} neutral) -> {path}")
 
 
 def _archive_locked_plays(value_plays: list[dict], game_date: str, odds_captured_at: str | None) -> int:

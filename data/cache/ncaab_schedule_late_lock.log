@@ -1,0 +1,122 @@
+
+=== fetch_ncaab_odds.py --job late-lock ===
+NCAAB season key: 2027  slate date ET: 2026-12-17
+Odds API events=38 future_games=32 dropped_already_started=6 credits this pull=1 used=13 remaining=487
+credits this pull=1 used=13 remaining=487
+ESPN neutralSite: matched=26 unknown=6 (unknown stays null, not false)
+Team name map: 128 rows (21 new) -> /Users/robertseipel/Desktop/bettingsim/bettingsim/data/ncaab/team_name_map.csv
+Stored 32 pre-tip spread snapshots. Close = last capture before tip.
+Wrote 32 game(s) to /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json
+[odds_api] credits used: 13 | remaining: 487
+
+=== predict_games.py --lock ===
+March Madness mode: OFF (season 2027, 2027-03-21 through 2027-04-12)
+NCAAB season key: 2027
+Odds source: /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json (slate 2026-12-17)
+--- Raw odds CSV (Home_Team, Away_Team, Spread) — Spread = home perspective: neg = home favored ---
+File: /Users/robertseipel/Desktop/bettingsim/bettingsim/data/odds/live_ncaab_odds.json
+  Duke Blue Devils | Grambling St Tigers | Spread: -35.5
+  North Dakota Fighting Hawks | Green Bay Phoenix | Spread: -1.0
+  Howard Bison | North Carolina A&T Aggies | Spread: -7.5
+  Houston Christian Huskies | Nicholls St Colonels | Spread: -9.0
+  Iowa Hawkeyes | Bethune-Cookman Wildcats | Spread: -25.0
+  UC Davis Aggies | Idaho State Bengals | Spread: -5.5
+  Oklahoma Sooners | Jackson St Tigers | Spread: -25.0
+  Oregon St Beavers | Cleveland St Vikings | Spread: -22.5
+  UIC Flames | Charlotte 49ers | Spread: -1.5
+  Florida Atlantic Owls | Loyola (Chi) Ramblers | Spread: 2.0
+  Nevada Wolf Pack | Colorado St Rams | Spread: -4.5
+  Vanderbilt Commodores | Southern Indiana Screaming Eagles | Spread: -39.5
+  Indiana Hoosiers | Missouri Tigers | Spread: -8.5
+  Florida Gators | Grand Canyon Antelopes | Spread: -10.5
+  East Carolina Pirates | Campbell Fighting Camels | Spread: -1.0
+  Charleston Cougars | N Colorado Bears | Spread: -11.5
+  Davidson Wildcats | Drake Bulldogs | Spread: -4.0
+  Eastern Kentucky Colonels | South Dakota St Jackrabbits | Spread: 3.5
+  Pittsburgh Panthers | Georgia St Panthers | Spread: -19.5
+  Richmond Spiders | William & Mary Tribe | Spread: -6.5
+  Valparaiso Beacons | SIU-Edwardsville Cougars | Spread: -12.5
+  Kansas St Wildcats | Arkansas-Little Rock Trojans | Spread: -13.5
+  Bradley Braves | Belmont Bruins | Spread: 2.5
+  LSU Tigers | High Point Panthers | Spread: -8.5
+  Southern Illinois Salukis | Northern Iowa Panthers | Spread: -7.5
+  UC Riverside Highlanders | Utah Tech Trailblazers | Spread: -4.5
+  Montana Grizzlies | Pepperdine Waves | Spread: 4.0
+  UC Santa Barbara Gauchos | Weber State Wildcats | Spread: -20.0
+  Missouri St Bears | Iowa State Cyclones | Spread: 31.5
+  Saint Mary's Gaels | Iona Gaels | Spread: -22.5
+  UC Irvine Anteaters | New Mexico Lobos | Spread: 4.5
+  Stanford Cardinal | San José St Spartans | Spread: -11.5
+
+Spread model: Using XGBoost spread model (data/models/xgboost_spread_ncaab.pkl)
+Efficiency shrinkage k=4.0 using team_stats_2026.csv
+Training 2022-2025 regular-season encoding (n=15562): is_conference_tourney=0, is_ncaa_tourney=0. seed_diff is not in the training file.
+Lock slate 2026-12-17: scoring 8 game(s) tipping that day and not yet started. Left off: 24 other dates, 0 already tipped, 0 missing commence_time.
+  [North Carolina A&T @ Howard] XGB
+  [Bethune Cookman @ Iowa] XGB
+Missing-feature check: 0 missing model features across 2 game(s).
+Loaded: live_ncaab_odds.json (2 games)  |  Value plays (|edge| > 3.0 pts): 0  |  After diversity: 0  |  High confidence: 0
+Spread predictions: 2 XGB, 0 BARTHAG  |  KenPom stats: 2  |  Fallback (Stats N/A): 0
+Market blend: ON  (model weight=0.7, edge uses blended margin)
+
+Team name lookup (odds -> stats) — ALL games from odds file
+-----------------------------------------------------------------------------------------------
+Odds Home                    -> Matched Home                 | Odds Away                    -> Matched Away                
+-----------------------------------------------------------------------------------------------
+Howard Bison                 -> Howard                       | North Carolina A&T Aggies    -> North Carolina A&T          
+Iowa Hawkeyes                -> Iowa                         | Bethune-Cookman Wildcats     -> Bethune Cookman             
+-----------------------------------------------------------------------------------------------
+
+BARTHAG by game (today's slate) — ALL games
+--------------------------------------------------------------------------------
+Game                                          | Home BARTHAG | Away BARTHAG | Who is better
+--------------------------------------------------------------------------------
+North Carolina A&T @ Howard                   |        0.415 |        0.289 | Home
+Bethune Cookman @ Iowa                        |        0.882 |        0.422 | Home
+--------------------------------------------------------------------------------
+
+BARTHAG + margin + edge + pick — ALL games from odds file (including Skip)
+  (Market blend ON: weight=0.7; edge uses blended_margin)
+--------------------------------------------------------------------------------------------------------------------------------------------
+Game                                   | H_BARTHAG | A_BARTHAG |  Spread | Pred(raw) |  Blended |   Edge | Pick
+--------------------------------------------------------------------------------------------------------------------------------------------
+North Carolina A&T @ Howard            |     0.415 |     0.289 |    -7.5 |      +5.8 |     +6.3 |   -1.2 | Skip
+Bethune Cookman @ Iowa                 |     0.882 |     0.422 |   -25.0 |     +25.3 |    +25.2 |   +0.2 | Skip
+--------------------------------------------------------------------------------------------------------------------------------------------
+
+--- Full diagnostic: Home | Away | Spread | XGB_Margin | Edge | Pick_Direction ---
+Home                   | Away                   |  Spread | XGB_Margin |   Edge | Pick
+-----------------------------------------------------------------------------------------------
+Howard                 | North Carolina A&T     |    -7.5 |       +5.8 |   -1.2 | Skip
+Iowa                   | Bethune Cookman        |   -25.0 |      +25.3 |   +0.2 | Skip
+-----------------------------------------------------------------------------------------------
+  (Home favored in 2 games. Picks on favorite (Home when spread<0, Away when spread>0): 0)
+
+
+Spread sign check: no games flagged (BARTHAG and spread sign consistent).
+
+
+Away better (BARTHAG) — pred_margin and pick:
+--------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+
+North Carolina A&T @ Howard
+  Market (home): -7.5   Pred (raw): +5.8   Blended: +6.3   Edge: -1.2 pts   Cover prob/Kelly: uncalibrated  → Skip (no pick)
+  Total: —  P(Over): —  → —  shadow=True
+
+Bethune Cookman @ Iowa
+  Market (home): -25.0   Pred (raw): +25.3   Blended: +25.2   Edge: +0.2 pts   Cover prob/Kelly: uncalibrated  → Skip (no pick)
+  Total: —  P(Over): —  → —  shadow=True
+
+
+============================================================
+decision_log: wrote run 2 (2 games) to /Users/robertseipel/Desktop/bettingsim/bettingsim/data/cache/ncaab_decision_log/2026-12-17_run-002_20261218T0034434577500000.json
+
+SUCCESS: [0] picks saved to historical_betting_performance.csv for 2026-12-17.
+play_history: archived 0 shadow play(s) for 2026-12-17.
+FINAL HOME/AWAY RATIO: 0 Home / 0 Away  (0% Home).
+SLATE REPORT: plays=0  home=0  away=0  scored_games=2
+corr(raw model margin, -spread) across 2 scored games: 1.000
+Wrote 12 spread + 0 totals plays to data/cache/value_plays_cache.json (shadow=True).
+Locked picks for 2026-12-17. Games already on the card were left as they are.
+[late-lock] credits last pull=1 used=13 remaining=487

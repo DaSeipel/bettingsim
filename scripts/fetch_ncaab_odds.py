@@ -50,6 +50,7 @@ if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 os.chdir(APP_ROOT)
 
+from engine.ncaab_names import bart_index, bart_match, barttorvik_names, resolve_neutral
 from engine.utils import ncaab_season
 
 OUTPUT_PATH = APP_ROOT / "data" / "odds" / "live_ncaab_odds.json"
@@ -237,22 +238,18 @@ def _unique_barttorvik_name(odds_name: str, bart_names: list[str], by_canon: dic
 
 
 def update_team_name_map(odds_names: list[str], season: int) -> list[str]:
-    """Add exact or unique prefix matches. Return Odds API names still unmapped."""
-    bart_names = _barttorvik_names(season)
-    by_canon: dict[str, list[str]] = {}
-    for name in bart_names:
-        by_canon.setdefault(_canon_team(name), []).append(name)
+    """Add a confident match. An existing row is left in place when this name does not match."""
+    index = bart_index(barttorvik_names(season))
     existing = _load_name_map()
     added = 0
     unmatched = []
     for odds_name in sorted(set(odds_names)):
-        mapped = _unique_barttorvik_name(odds_name, bart_names, by_canon)
+        mapped = bart_match(odds_name, index)
         if mapped:
             if existing.get(odds_name) != mapped:
                 added += 1
             existing[odds_name] = mapped
         else:
-            existing.pop(odds_name, None)
             unmatched.append(odds_name)
     NAME_MAP_PATH.parent.mkdir(parents=True, exist_ok=True)
     import pandas as pd
@@ -570,26 +567,94 @@ def store_market_snapshots(games: list[dict], captured_at: str) -> int:
 
 
 def _attach_neutral(games: list[dict], on_date) -> None:
-    events = _espn_neutral_events(on_date)
-    # Odds API slate can include the next calendar day. Check that date too.
-    next_day = on_date.fromordinal(on_date.toordinal() + 1)
-    if next_day != on_date:
-        events.extend(_espn_neutral_events(next_day))
-    matched = unknown = 0
+    """Fill is_neutral from ESPN, then the home arena. Unknown stays null."""
+    known = unknown = 0
     for game in games:
-        hits = [
-            event for event in events
-            if _names_align(game["home_team"], event["home"]) and _names_align(game["away_team"], event["away"])
-        ]
-        unique = { (event["home"], event["away"]): event for event in hits }
-        chosen = list(unique.values())
-        if len(chosen) == 1 and chosen[0]["neutral"] is not None:
-            game["is_neutral"] = chosen[0]["neutral"]
-            matched += 1
-        else:
-            game["is_neutral"] = None
+        commence = _parse_iso_utc(game.get("commence_time"))
+        tip_date = commence.astimezone(ZoneInfo("America/New_York")).date() if commence else on_date
+        flag, source = resolve_neutral(game["home_team"], game["away_team"], tip_date)
+        game["is_neutral"] = flag
+        game["neutral_source"] = source
+        if flag is None:
             unknown += 1
-    print(f"ESPN neutralSite: matched={matched} unknown={unknown} (unknown stays null, not false)")
+        else:
+            known += 1
+        print(
+            f"NEUTRAL {source}: {game['away_team']} @ {game['home_team']} -> {flag}",
+            flush=True,
+        )
+    print(f"Neutral: known={known} unknown={unknown} (unknown stays null, not false)")
+
+
+def rebuild_name_map(season: int) -> int:
+    """Pull the Odds API participant whitelist (1 credit) and write confident rows only."""
+    saved = APP_ROOT / "data" / "ncaab" / "odds_api_participants.json"
+    if "--from-saved" in sys.argv and saved.exists():
+        payload = json.loads(saved.read_text(encoding="utf-8"))
+        print(f"Participants: using saved {saved.name} (no Odds API call).")
+    else:
+        api_key = _read_odds_api_key()
+        if not api_key:
+            print("No API key in secrets.toml [the_odds_api] or ODDS_API_KEY.", file=sys.stderr)
+            return 1
+        response = requests.get(
+            "https://api.the-odds-api.com/v4/sports/basketball_ncaab/participants",
+            params={"apiKey": api_key},
+            timeout=30,
+        )
+        update_quota_from_response(response)
+        last = response.headers.get("x-requests-last", "?")
+        used = response.headers.get("x-requests-used", "?")
+        remaining = response.headers.get("x-requests-remaining", "?")
+        append_credit_log("participants", last, used, remaining)
+        print(
+            f"[participants] credits this pull={last} used={used} remaining={remaining}",
+            flush=True,
+        )
+        if response.status_code != 200:
+            print(f"participants HTTP {response.status_code}: {response.text[:200]}", file=sys.stderr)
+            return 1
+        payload = response.json()
+        if not isinstance(payload, list):
+            print("participants response was not a list.", file=sys.stderr)
+            return 1
+        saved.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    odds_names = sorted({str(row.get("full_name") or "").strip() for row in payload if str(row.get("full_name") or "").strip()})
+    live = OUTPUT_PATH
+    if live.exists():
+        try:
+            document = json.loads(live.read_text(encoding="utf-8"))
+            for game in document.get("games") or []:
+                for side in ("home_team", "away_team"):
+                    name = str(game.get(side) or "").strip()
+                    if name and name not in odds_names:
+                        odds_names.append(name)
+        except (OSError, json.JSONDecodeError):
+            pass
+    index = bart_index(barttorvik_names(season))
+    rows = []
+    unmatched = []
+    for odds_name in odds_names:
+        mapped = bart_match(odds_name, index)
+        if mapped:
+            rows.append({"odds_api_name": odds_name, "barttorvik_name": mapped})
+        else:
+            unmatched.append(odds_name)
+    rows.sort(key=lambda row: row["odds_api_name"])
+    import pandas as pd
+
+    pd.DataFrame(rows, columns=["odds_api_name", "barttorvik_name"]).to_csv(NAME_MAP_PATH, index=False)
+    mapped_bart = {row["barttorvik_name"] for row in rows}
+    bare = sorted(name for name in barttorvik_names(season) if name not in mapped_bart)
+    print(f"Team name map: {len(rows)} confident rows, {len(unmatched)} unmapped Odds API names.")
+    if unmatched:
+        print("UNMAPPED (not written):")
+        for name in unmatched:
+            print(f"  {name}")
+    print(f"Barttorvik teams with no Odds API name: {len(bare)}")
+    for name in bare:
+        print(f"  {name}")
+    return 0
 
 
 def main() -> int:
@@ -598,6 +663,8 @@ def main() -> int:
     today_et = fetched_at.astimezone(ZoneInfo("America/New_York")).date()
     season = ncaab_season(today_et)
     print(f"NCAAB season key: {season}  slate date ET: {today_et.isoformat()}")
+    if "--map-only" in sys.argv:
+        return rebuild_name_map(season)
     try:
         games, last, used, remaining = fetch_odds_events(
             _read_odds_api_key(),

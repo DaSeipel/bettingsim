@@ -1,0 +1,1550 @@
+[
+  {
+    "full_name": "Abilene Christian Wildcats",
+    "id": "par_01hqmkq8nwfphb97yww9yn0caa"
+  },
+  {
+    "full_name": "Air Force Falcons",
+    "id": "par_01hqmkq8nxewvsnexf3wsjjgv1"
+  },
+  {
+    "full_name": "Akron Zips",
+    "id": "par_01hqmkq8nyf99r47ahjg4v885g"
+  },
+  {
+    "full_name": "Alabama A&M Bulldogs",
+    "id": "par_01hqmkq8nzeastyarx6vbn5x9d"
+  },
+  {
+    "full_name": "Alabama Crimson Tide",
+    "id": "par_01hqmkq8p0fk6rrcvhesr0kx1h"
+  },
+  {
+    "full_name": "Alabama St Hornets",
+    "id": "par_01hqmkq8p1fmetyh3a61985ezv"
+  },
+  {
+    "full_name": "Albany Great Danes",
+    "id": "par_01hqmkq8p2ft1amdbbsxcb12aj"
+  },
+  {
+    "full_name": "Alcorn St Braves",
+    "id": "par_01hqmkq8p3fwxvdxr12s4a203m"
+  },
+  {
+    "full_name": "American Eagles",
+    "id": "par_01hqmkq8p4fn7txq5pgbg3hqpe"
+  },
+  {
+    "full_name": "Appalachian St Mountaineers",
+    "id": "par_01hqmkq8p5fz5rmvs4jvz7djv1"
+  },
+  {
+    "full_name": "Arizona St Sun Devils",
+    "id": "par_01hqmkq8p6fjr8wh8ds9exg7qy"
+  },
+  {
+    "full_name": "Arizona Wildcats",
+    "id": "par_01hqmkq8p7f3jtprvmcgha9bv6"
+  },
+  {
+    "full_name": "Arkansas Razorbacks",
+    "id": "par_01hqmkq8p8eztvdb8ajeza31py"
+  },
+  {
+    "full_name": "Arkansas St Red Wolves",
+    "id": "par_01hqmkq8p9fj9rdee4q89zrsbr"
+  },
+  {
+    "full_name": "Arkansas-Little Rock Trojans",
+    "id": "par_01hqmkq8pafb29ajnwwq6sk5qq"
+  },
+  {
+    "full_name": "Arkansas-Pine Bluff Golden Lions",
+    "id": "par_01hqmkq8pbfptbj6y8w6356a31"
+  },
+  {
+    "full_name": "Army Knights",
+    "id": "par_01hqmkq8pcfrps173bk3mjkc4y"
+  },
+  {
+    "full_name": "Auburn Tigers",
+    "id": "par_01hqmkq8pdfd0r2bq67hencgtg"
+  },
+  {
+    "full_name": "Austin Peay Governors",
+    "id": "par_01hqmkq8pefnv84kw5c6edxd5m"
+  },
+  {
+    "full_name": "BYU Cougars",
+    "id": "par_01hqmkq8pfeq4afpacb8y39vb7"
+  },
+  {
+    "full_name": "Baldwin Wallace Yellow Jackets",
+    "id": "par_01hqmkq8pgfxhrjzrez54n5x86"
+  },
+  {
+    "full_name": "Ball State Cardinals",
+    "id": "par_01hqmkq8phejtr3rmh9n7hpj72"
+  },
+  {
+    "full_name": "Baylor Bears",
+    "id": "par_01hqmkq8pjf3jbh54xvvd8fnkg"
+  },
+  {
+    "full_name": "Bellarmine Knights",
+    "id": "par_01hqmkq8pkf4f949zhk2w0rwbv"
+  },
+  {
+    "full_name": "Belmont Bruins",
+    "id": "par_01hqmkq8pme3s9t2n53730btcg"
+  },
+  {
+    "full_name": "Bethune-Cookman Wildcats",
+    "id": "par_01hqmkq8pnetrs3x5q1kejt6mz"
+  },
+  {
+    "full_name": "Binghamton Bearcats",
+    "id": "par_01hqmkq8ppejqrxee6qq4h7prr"
+  },
+  {
+    "full_name": "Boise State Broncos",
+    "id": "par_01hqmkq8pqftebzp8djwbcbmwd"
+  },
+  {
+    "full_name": "Boston College Eagles",
+    "id": "par_01hqmkq8pred8vpecy3n9p7xqh"
+  },
+  {
+    "full_name": "Boston Univ. Terriers",
+    "id": "par_01hqmkq8pseykbjyz8zcgmw6st"
+  },
+  {
+    "full_name": "Bowling Green Falcons",
+    "id": "par_01hqmkq8pten0vdrb3ew58fm4j"
+  },
+  {
+    "full_name": "Bradley Braves",
+    "id": "par_01hqmkq8pve09rhrj47hknqm4j"
+  },
+  {
+    "full_name": "Brescia Bearcats",
+    "id": "par_01hqmkq8pwfxa90gh6cnx555hh"
+  },
+  {
+    "full_name": "Brown Bears",
+    "id": "par_01hqmkq8pxe89sjb17qj4bp647"
+  },
+  {
+    "full_name": "Bryant Bulldogs",
+    "id": "par_01hqmkq8pyfe2azqapjs68evwr"
+  },
+  {
+    "full_name": "Bucknell Bison",
+    "id": "par_01hqmkq8pzf5jtcbmmwgwfebcw"
+  },
+  {
+    "full_name": "Buffalo Bulls",
+    "id": "par_01hqmkq8q0ev9r24ye6e5ysesh"
+  },
+  {
+    "full_name": "Butler Bulldogs",
+    "id": "par_01hqmkq8q1er8vaexpbzm4j5aa"
+  },
+  {
+    "full_name": "CSU Bakersfield Roadrunners",
+    "id": "par_01hqmkq8q2fqc8t1nh6x86gb4h"
+  },
+  {
+    "full_name": "CSU Fullerton Titans",
+    "id": "par_01hqmkq8q3e7msbp9sk3zgzrw7"
+  },
+  {
+    "full_name": "CSU Northridge Matadors",
+    "id": "par_01hqmkq8q4egsvts52bc6m1yta"
+  },
+  {
+    "full_name": "Cal Baptist Lancers",
+    "id": "par_01hqmkq8q5esftdfscytrma2hn"
+  },
+  {
+    "full_name": "Cal Poly Mustangs",
+    "id": "par_01hqmkq8q6e6jsspq5424azdn9"
+  },
+  {
+    "full_name": "California Golden Bears",
+    "id": "par_01hqmkq8q7frj8r43hbfb4yy3m"
+  },
+  {
+    "full_name": "Campbell Fighting Camels",
+    "id": "par_01hqmkq8q8ftsrmgz2qqd2fj2h"
+  },
+  {
+    "full_name": "Canisius Golden Griffins",
+    "id": "par_01hqmkq8q9er59j1h1r4rev2ht"
+  },
+  {
+    "full_name": "Central Arkansas Bears",
+    "id": "par_01hqmkq8qaf73tzpbv7hxqa7pn"
+  },
+  {
+    "full_name": "Central Connecticut St Blue Devils",
+    "id": "par_01hqmkq8qbesgbdhre8je34wtr"
+  },
+  {
+    "full_name": "Central Michigan Chippewas",
+    "id": "par_01hqmkq8qcexta4ze5tsggfn71"
+  },
+  {
+    "full_name": "Charleston Cougars",
+    "id": "par_01hqmkq8qdft9t8q6ex3j0ptbb"
+  },
+  {
+    "full_name": "Charleston Southern Buccaneers",
+    "id": "par_01hqmkq8qeffvbzk61h95bk8sc"
+  },
+  {
+    "full_name": "Charlotte 49ers",
+    "id": "par_01hqmkq8qffgbs1dh9nmctxm49"
+  },
+  {
+    "full_name": "Chattanooga Mocs",
+    "id": "par_01hqmkq8qgerxb5cbx0azz7q42"
+  },
+  {
+    "full_name": "Chicago St Cougars",
+    "id": "par_01hqmkq8qhfg6bea4nrrbbzzat"
+  },
+  {
+    "full_name": "Cincinnati Bearcats",
+    "id": "par_01hqmkq8qjevks4syx4jt27vc5"
+  },
+  {
+    "full_name": "Cincinnati Clermont",
+    "id": "par_01hqmkq8qke0dt2nvcbm7pg003"
+  },
+  {
+    "full_name": "Clemson Tigers",
+    "id": "par_01hqmkq8qmfryt1q9tjxzkg381"
+  },
+  {
+    "full_name": "Cleveland St Vikings",
+    "id": "par_01hqmkq8qnf69a9xjzve2n4gpa"
+  },
+  {
+    "full_name": "Clinton Bears",
+    "id": "par_01hqmkq8qpfsvag933h8qj2dy4"
+  },
+  {
+    "full_name": "Coastal Carolina Chanticleers",
+    "id": "par_01hqmkq8qqe6p86spkpb2w9w5q"
+  },
+  {
+    "full_name": "Colgate Raiders",
+    "id": "par_01hqmkq8qre80v8bzjemc621mx"
+  },
+  {
+    "full_name": "Colorado Buffaloes",
+    "id": "par_01hqmkq8qsf578e3rn7t4z387z"
+  },
+  {
+    "full_name": "Colorado St Rams",
+    "id": "par_01hqmkq8qtf2tsg18v0csm7fhs"
+  },
+  {
+    "full_name": "Columbia Lions",
+    "id": "par_01hqmkq8qvf7ca1q9vzb6yj4h5"
+  },
+  {
+    "full_name": "Coppin St Eagles",
+    "id": "par_01hqmkq8qwf4c82vtx4599788y"
+  },
+  {
+    "full_name": "Cornell Big Red",
+    "id": "par_01hqmkq8qxftxagrty2k1z2vzj"
+  },
+  {
+    "full_name": "Creighton Bluejays",
+    "id": "par_01hqmkq8qyfe499r913ze5yx87"
+  },
+  {
+    "full_name": "Dartmouth Big Green",
+    "id": "par_01hqmkq8qzf8896chw95ssxzzy"
+  },
+  {
+    "full_name": "Davidson Wildcats",
+    "id": "par_01hqmkq8r0f7bb74yw7s728vw9"
+  },
+  {
+    "full_name": "Dayton Flyers",
+    "id": "par_01hqmkq8r1fk7rhperyd27brkj"
+  },
+  {
+    "full_name": "DePaul Blue Demons",
+    "id": "par_01hqmkq8r2eqtsve7hwqgaeaqw"
+  },
+  {
+    "full_name": "Defiance College Yellow Jackets",
+    "id": "par_01hqmkq8r3edxvskbm2cqa11ht"
+  },
+  {
+    "full_name": "Delaware Blue Hens",
+    "id": "par_01hqmkq8r4f67vdyjj3rb2syb0"
+  },
+  {
+    "full_name": "Delaware St Hornets",
+    "id": "par_01hqmkq8r5fkx863cdkbsxsekq"
+  },
+  {
+    "full_name": "Denver Pioneers",
+    "id": "par_01hqmkq8r6fh7sn06680pba218"
+  },
+  {
+    "full_name": "Detroit Mercy Titans",
+    "id": "par_01hqmkq8r7fs7v48bae9xfd00q"
+  },
+  {
+    "full_name": "Dixie State Trailblazers",
+    "id": "par_01hqmkq8r8ephsttf8st4fz247"
+  },
+  {
+    "full_name": "Drake Bulldogs",
+    "id": "par_01hqmkq8r9e6es60tskcxtwvwc"
+  },
+  {
+    "full_name": "Drexel Dragons",
+    "id": "par_01hqmkq8rafej80hqrra706bq4"
+  },
+  {
+    "full_name": "Duke Blue Devils",
+    "id": "par_01hqmkq8rbf4zsnmw477n63jew"
+  },
+  {
+    "full_name": "Duquesne Dukes",
+    "id": "par_01hqmkq8rcej8aypddh7qjdbad"
+  },
+  {
+    "full_name": "East Carolina Pirates",
+    "id": "par_01hqmkq8rdftzbcjmgfy8szhrs"
+  },
+  {
+    "full_name": "East Tennessee St Buccaneers",
+    "id": "par_01hqmkq8reff78xcjy9mvgrngz"
+  },
+  {
+    "full_name": "East Texas A&M Lions",
+    "id": "par_01hqmkq8zrfg9rwp5jcdeqyqpn"
+  },
+  {
+    "full_name": "Eastern Illinois Panthers",
+    "id": "par_01hqmkq8rffrhrs4t4m6vkhr54"
+  },
+  {
+    "full_name": "Eastern Kentucky Colonels",
+    "id": "par_01hqmkq8rgegprg8hdhr5524h3"
+  },
+  {
+    "full_name": "Eastern Michigan Eagles",
+    "id": "par_01hqmkq8rheqqr7e6xwp836gpy"
+  },
+  {
+    "full_name": "Eastern Washington Eagles",
+    "id": "par_01hqmkq8rjfxjtbd8fpnjxqp7h"
+  },
+  {
+    "full_name": "Elon Phoenix",
+    "id": "par_01hqmkq8rke5j86dn0ca1my08t"
+  },
+  {
+    "full_name": "Evansville Purple Aces",
+    "id": "par_01hqmkq8rmf5ytjqdt32neeckn"
+  },
+  {
+    "full_name": "Fairfield Stags",
+    "id": "par_01hqmkq8rnf1erm57cw9qadx26"
+  },
+  {
+    "full_name": "Fairleigh Dickinson Knights",
+    "id": "par_01hqmkq8rpendtjn03pxe0pf31"
+  },
+  {
+    "full_name": "Florida A&M Rattlers",
+    "id": "par_01hqmkq8rqeb1vm4d4bgaj8zwa"
+  },
+  {
+    "full_name": "Florida Atlantic Owls",
+    "id": "par_01hqmkq8rreemt521d4k5qapjb"
+  },
+  {
+    "full_name": "Florida Gators",
+    "id": "par_01hqmkq8rser7a77fswjypjazq"
+  },
+  {
+    "full_name": "Florida Gulf Coast Eagles",
+    "id": "par_01hqmkq8rtfn9v4578gctq3ecq"
+  },
+  {
+    "full_name": "Florida Int'l Golden Panthers",
+    "id": "par_01hqmkq8rvf84rqpee0c27bnfr"
+  },
+  {
+    "full_name": "Florida St Seminoles",
+    "id": "par_01hqmkq8rwe1e9cps8w3j71efv"
+  },
+  {
+    "full_name": "Fordham Rams",
+    "id": "par_01hqmkq8rxexgsc6ydxvp81263"
+  },
+  {
+    "full_name": "Fort Wayne Mastodons",
+    "id": "par_01hqmkq8ryfyjbz6c3vsgztsz7"
+  },
+  {
+    "full_name": "Fresno St Bulldogs",
+    "id": "par_01hqmkq8rzf338fsp0t5h0m8z7"
+  },
+  {
+    "full_name": "Furman Paladins",
+    "id": "par_01hqmkq8s0fkcv7n8b80p34zry"
+  },
+  {
+    "full_name": "GW Revolutionaries",
+    "id": "par_01hqmkq8s1f7vb422bs8pnn9bd"
+  },
+  {
+    "full_name": "Gallaudet Bison",
+    "id": "par_01hqmkq8s2ezfayqvr1tgsxpcq"
+  },
+  {
+    "full_name": "Gardner-Webb Bulldogs",
+    "id": "par_01hqmkq8s3exc93vkqfrz0cp5a"
+  },
+  {
+    "full_name": "George Mason Patriots",
+    "id": "par_01hqmkq8s4e8asqh6ckpjqt9ye"
+  },
+  {
+    "full_name": "Georgetown Hoyas",
+    "id": "par_01hqmkq8s5esz9519nzbmc1ctw"
+  },
+  {
+    "full_name": "Georgia Bulldogs",
+    "id": "par_01hqmkq8s6fydt5af59g1r345n"
+  },
+  {
+    "full_name": "Georgia Southern Eagles",
+    "id": "par_01hqmkq8s7f36sn97xb6pzgrfv"
+  },
+  {
+    "full_name": "Georgia Southwestern State Hurricanes",
+    "id": "par_01hqmkq8s8fhzbj1dkaf7f8dg5"
+  },
+  {
+    "full_name": "Georgia St Panthers",
+    "id": "par_01hqmkq8s9ec2a1fndzm4mk4h7"
+  },
+  {
+    "full_name": "Georgia Tech Yellow Jackets",
+    "id": "par_01hqmkq8saep1t46vbbsnb18x5"
+  },
+  {
+    "full_name": "Gonzaga Bulldogs",
+    "id": "par_01hqmkq8sbfass7dkbcvkta3m3"
+  },
+  {
+    "full_name": "Grambling St Tigers",
+    "id": "par_01hqmkq8sce73aqndqj7rbhpbq"
+  },
+  {
+    "full_name": "Grand Canyon Antelopes",
+    "id": "par_01hqmkq8sde1xst9pqwc0j27m0"
+  },
+  {
+    "full_name": "Green Bay Phoenix",
+    "id": "par_01hqmkq8sefhsvv3fn9camxh1b"
+  },
+  {
+    "full_name": "Hampton Pirates",
+    "id": "par_01hqmkq8sffcgsk62se3qj23dq"
+  },
+  {
+    "full_name": "Hartford Hawks",
+    "id": "par_01hqmkq8sgeqyrgvw2s5p2z283"
+  },
+  {
+    "full_name": "Harvard Crimson",
+    "id": "par_01hqmkq8shfd8b1f3wv0hv59h1"
+  },
+  {
+    "full_name": "Hawai'i Rainbow Warriors",
+    "id": "par_01hqmkq8sjfezs5qabv0hv7nry"
+  },
+  {
+    "full_name": "High Point Panthers",
+    "id": "par_01hqmkq8skfvtsq3q9gh7a42qt"
+  },
+  {
+    "full_name": "Hofstra Pride",
+    "id": "par_01hqmkq8smf7ba9xxc9jhycvfy"
+  },
+  {
+    "full_name": "Holy Cross Crusaders",
+    "id": "par_01hqmkq8snerpvs7ptnaba7tt2"
+  },
+  {
+    "full_name": "Houston Christian Huskies",
+    "id": "par_01hqmkq8spfe1vvrd9w2nfjc6q"
+  },
+  {
+    "full_name": "Houston Cougars",
+    "id": "par_01hqmkq8sqeqhb140syrecqt2n"
+  },
+  {
+    "full_name": "Howard Bison",
+    "id": "par_01hqmkq8srf5mvsvgcjnbpdndk"
+  },
+  {
+    "full_name": "IUPUI Jaguars",
+    "id": "par_01hqmkq8sse7vt2y2ssfsdzgkp"
+  },
+  {
+    "full_name": "Idaho State Bengals",
+    "id": "par_01hqmkq8stee7tjdd5teh05bmj"
+  },
+  {
+    "full_name": "Idaho Vandals",
+    "id": "par_01hqmkq8svfzrbnq072cstmemk"
+  },
+  {
+    "full_name": "Illinois Fighting Illini",
+    "id": "par_01hqmkq8swf738evvtjq4e2jbn"
+  },
+  {
+    "full_name": "Illinois St Redbirds",
+    "id": "par_01hqmkq8sxempr836m3m5nwe90"
+  },
+  {
+    "full_name": "Immaculata Mighty Macs",
+    "id": "par_01hqmkq8syepqrfsp6n16sxtcd"
+  },
+  {
+    "full_name": "Incarnate Word Cardinals",
+    "id": "par_01hqmkq8szfx5vehr26b3hf5hd"
+  },
+  {
+    "full_name": "Indiana Hoosiers",
+    "id": "par_01hqmkq8t0fkxtknwmy95dh8nf"
+  },
+  {
+    "full_name": "Indiana St Sycamores",
+    "id": "par_01hqmkq8t1f7eskm7pctkcr65c"
+  },
+  {
+    "full_name": "Iona Gaels",
+    "id": "par_01hqmkq8t2fs6vnrnmq4k02t2d"
+  },
+  {
+    "full_name": "Iowa Hawkeyes",
+    "id": "par_01hqmkq8t3fh8atzw8cs00b1e0"
+  },
+  {
+    "full_name": "Iowa State Cyclones",
+    "id": "par_01hqmkq8t4e5bt1qd5zsw4qwfq"
+  },
+  {
+    "full_name": "Jackson St Tigers",
+    "id": "par_01hqmkq8t5e0nan6h0946jtj44"
+  },
+  {
+    "full_name": "Jacksonville Dolphins",
+    "id": "par_01hqmkq8t6fxpv8xdqgxrdtzdr"
+  },
+  {
+    "full_name": "Jacksonville St Gamecocks",
+    "id": "par_01hqmkq8t7fh6bgafpqhbybqth"
+  },
+  {
+    "full_name": "James Madison Dukes",
+    "id": "par_01hqmkq8t8excvvpb97pkpy8zs"
+  },
+  {
+    "full_name": "John Jay College Bloodhounds",
+    "id": "par_01hqmkq8t9f45tr7tb0j3waa9y"
+  },
+  {
+    "full_name": "Johnson And Wales (NC) Wildcats",
+    "id": "par_01hqmkq8taf8par5pk7js7m4sp"
+  },
+  {
+    "full_name": "Kansas Christian Falcons",
+    "id": "par_01hqmkq8tbffkvkhr83wptw71g"
+  },
+  {
+    "full_name": "Kansas Jayhawks",
+    "id": "par_01hqmkq8tcevq8ftv9bbszfdm7"
+  },
+  {
+    "full_name": "Kansas St Wildcats",
+    "id": "par_01hqmkq8tdej880kme6rbhk8dt"
+  },
+  {
+    "full_name": "Kennesaw St Owls",
+    "id": "par_01hqmkq8tef0kthgvpg1fd9dw2"
+  },
+  {
+    "full_name": "Kent State Golden Flashes",
+    "id": "par_01hqmkq8tffbssmffgpqwz2c80"
+  },
+  {
+    "full_name": "Kentucky Wildcats",
+    "id": "par_01hqmkq8tgex0bdrn4bfeva5ww"
+  },
+  {
+    "full_name": "LIU Sharks",
+    "id": "par_01hqmkq8thecqszkh9v1kmv229"
+  },
+  {
+    "full_name": "LSU Tigers",
+    "id": "par_01hqmkq8tjf3mthnf83c6pezvc"
+  },
+  {
+    "full_name": "La Salle Explorers",
+    "id": "par_01hqmkq8tkfh0tpsgsqvmk4dd2"
+  },
+  {
+    "full_name": "Lafayette Leopards",
+    "id": "par_01hqmkq8tmeae8nw1egjr9mhfj"
+  },
+  {
+    "full_name": "Lamar Cardinals",
+    "id": "par_01hqmkq8tnf8cskv4yffr6fvs0"
+  },
+  {
+    "full_name": "Le Moyne Dolphins",
+    "id": "par_01hqmkq8tpfs79qqepjwcnpnz0"
+  },
+  {
+    "full_name": "Lehigh Mountain Hawks",
+    "id": "par_01hqmkq8tqfhwbed2avn6weaw9"
+  },
+  {
+    "full_name": "Liberty Flames",
+    "id": "par_01hqmkq8trehxs26st1ra4edx7"
+  },
+  {
+    "full_name": "Lindenwood Lions",
+    "id": "par_01hqmkq8tsf6bv5nka07sqs6a8"
+  },
+  {
+    "full_name": "Lipscomb Bisons",
+    "id": "par_01hqmkq8ttfs8t535cg8zghhwq"
+  },
+  {
+    "full_name": "Long Beach St 49ers",
+    "id": "par_01hqmkq8tvfd3vmkcqdpc7yzmw"
+  },
+  {
+    "full_name": "Longwood Lancers",
+    "id": "par_01hqmkq8twfcz9xfapf8mhw8jt"
+  },
+  {
+    "full_name": "Louisiana Ragin' Cajuns",
+    "id": "par_01hqmkq8txe449samnc5h2wv7m"
+  },
+  {
+    "full_name": "Louisiana Tech Bulldogs",
+    "id": "par_01hqmkq8tyefwbwp8x9cc02s7j"
+  },
+  {
+    "full_name": "Louisville Cardinals",
+    "id": "par_01hqmkq8tzf3zsr4a9sgmed2fp"
+  },
+  {
+    "full_name": "Loyola (Chi) Ramblers",
+    "id": "par_01hqmkq8v0fr2ty7rp81afxqkx"
+  },
+  {
+    "full_name": "Loyola (MD) Greyhounds",
+    "id": "par_01hqmkq8v1e3pacva42dmv3wrq"
+  },
+  {
+    "full_name": "Loyola Marymount Lions",
+    "id": "par_01hqmkq8v2f7ktp2jwznratznd"
+  },
+  {
+    "full_name": "Maine Black Bears",
+    "id": "par_01hqmkq8v3eadry75xnzrt885e"
+  },
+  {
+    "full_name": "Manhattan Jaspers",
+    "id": "par_01hqmkq8v4fxsrethhhwpfeetx"
+  },
+  {
+    "full_name": "Marist Red Foxes",
+    "id": "par_01hqmkq8v5frxtt2zjsgnqry9g"
+  },
+  {
+    "full_name": "Marquette Golden Eagles",
+    "id": "par_01hqmkq8v6ea2r3rn4rk808fj3"
+  },
+  {
+    "full_name": "Marshall Thundering Herd",
+    "id": "par_01hqmkq8v7eg9vsy5k20qbzseh"
+  },
+  {
+    "full_name": "Maryland Terrapins",
+    "id": "par_01hqmkq8v8er9rntj9pkq4zrye"
+  },
+  {
+    "full_name": "Maryland-Eastern Shore Hawks",
+    "id": "par_01hqmkq8v9fgmaaczk91jms8s5"
+  },
+  {
+    "full_name": "Massachusetts Minutemen",
+    "id": "par_01hqmkq8vaf0tv88prjakhy47f"
+  },
+  {
+    "full_name": "McNeese Cowboys",
+    "id": "par_01hqmkq8vbexdrbs902kyzd9zg"
+  },
+  {
+    "full_name": "Memphis Tigers",
+    "id": "par_01hqmkq8vcehwbcqtk76cq400r"
+  },
+  {
+    "full_name": "Mercer Bears",
+    "id": "par_01hqmkq8vdeaerjnm8ve6ddfkp"
+  },
+  {
+    "full_name": "Mercyhurst Lakers",
+    "id": "par_01jbwg8q5gfbpbxrgpdycz3z0q"
+  },
+  {
+    "full_name": "Merrimack Warriors",
+    "id": "par_01hqmkq8vee1sbzzbq4ch01jxn"
+  },
+  {
+    "full_name": "Miami (OH) RedHawks",
+    "id": "par_01hqmkq8vfejrsdf4vnvtfnw3k"
+  },
+  {
+    "full_name": "Miami Hurricanes",
+    "id": "par_01hqmkq8vgfxcvr2c8gpp7722s"
+  },
+  {
+    "full_name": "Michigan St Spartans",
+    "id": "par_01hqmkq8vhey8tjfvfd4m5cg4k"
+  },
+  {
+    "full_name": "Michigan Wolverines",
+    "id": "par_01hqmkq8vje6qr2fj49jv76hjs"
+  },
+  {
+    "full_name": "Middle Tennessee Blue Raiders",
+    "id": "par_01hqmkq8vkfvzt09a3nynxes0s"
+  },
+  {
+    "full_name": "Milwaukee Panthers",
+    "id": "par_01hqmkq8vmeyebkzg26dymv2qs"
+  },
+  {
+    "full_name": "Minnesota Golden Gophers",
+    "id": "par_01hqmkq8vnfeereas868whs7b1"
+  },
+  {
+    "full_name": "Miss Valley St Delta Devils",
+    "id": "par_01hqmkq8vpe8dsn28mt9k91dss"
+  },
+  {
+    "full_name": "Mississippi St Bulldogs",
+    "id": "par_01hqmkq8vqejvrrzg8w3tdhrnj"
+  },
+  {
+    "full_name": "Missouri St Bears",
+    "id": "par_01hqmkq8vrer8an7ee93fk46nz"
+  },
+  {
+    "full_name": "Missouri Tigers",
+    "id": "par_01hqmkq8vsfgptp3s2q2zm866v"
+  },
+  {
+    "full_name": "Monmouth Hawks",
+    "id": "par_01hqmkq8vtedvsmxv3hq3cjj0g"
+  },
+  {
+    "full_name": "Montana Grizzlies",
+    "id": "par_01hqmkq8vveensyxwq06dt9g53"
+  },
+  {
+    "full_name": "Montana St Bobcats",
+    "id": "par_01hqmkq8vwegysm0r7gbvt79x5"
+  },
+  {
+    "full_name": "Morehead St Eagles",
+    "id": "par_01hqmkq8vxfthba0q62h3wety7"
+  },
+  {
+    "full_name": "Morgan St Bears",
+    "id": "par_01hqmkq8vyfe1bfrq0pz9awfq3"
+  },
+  {
+    "full_name": "Mt. St. Mary's Mountaineers",
+    "id": "par_01hqmkq8vzexjanzsrtj5yrp3f"
+  },
+  {
+    "full_name": "Murray St Racers",
+    "id": "par_01hqmkq8w0fzn9d7dq2evdrpgh"
+  },
+  {
+    "full_name": "N Colorado Bears",
+    "id": "par_01hqmkq8w1f9xrk246950xh42d"
+  },
+  {
+    "full_name": "NC State Wolfpack",
+    "id": "par_01hqmkq8w2f4dajcm07jfry2gp"
+  },
+  {
+    "full_name": "NJIT Highlanders",
+    "id": "par_01hqmkq8w3e2yt2bcpdzwgnx7a"
+  },
+  {
+    "full_name": "Navy Midshipmen",
+    "id": "par_01hqmkq8w4ffrrm4mvq4x98e2w"
+  },
+  {
+    "full_name": "Nebraska Cornhuskers",
+    "id": "par_01hqmkq8w5e3d9tjz5nz59c8jg"
+  },
+  {
+    "full_name": "Nevada Wolf Pack",
+    "id": "par_01hqmkq8w6f7aavgh8463w64rg"
+  },
+  {
+    "full_name": "New Hampshire Wildcats",
+    "id": "par_01hqmkq8w7fanspytbxnrge4qw"
+  },
+  {
+    "full_name": "New Haven Chargers",
+    "id": "par_01k954azk6fmqae8kmgvyjtysq"
+  },
+  {
+    "full_name": "New Mexico Lobos",
+    "id": "par_01hqmkq8w8exx9y2vyha2hdrkx"
+  },
+  {
+    "full_name": "New Mexico St Aggies",
+    "id": "par_01hqmkq8w9eqgbf905q235gdac"
+  },
+  {
+    "full_name": "New Orleans Privateers",
+    "id": "par_01hqmkq8waevc88a1n82p9hdqh"
+  },
+  {
+    "full_name": "Niagara Purple Eagles",
+    "id": "par_01hqmkq8wbe889za181e1kt5dw"
+  },
+  {
+    "full_name": "Nicholls St Colonels",
+    "id": "par_01hqmkq8wcff099j6bam5gankx"
+  },
+  {
+    "full_name": "Norfolk St Spartans",
+    "id": "par_01hqmkq8wde0qbjrq698kf1p6y"
+  },
+  {
+    "full_name": "North Alabama Lions",
+    "id": "par_01hqmkq8weet6t6m8w4c0md25m"
+  },
+  {
+    "full_name": "North American Stallions",
+    "id": "par_01hqmkq8wfetpt2r2h24192twk"
+  },
+  {
+    "full_name": "North Carolina A&T Aggies",
+    "id": "par_01hqmkq8wgfjtv3qv1twc0ast3"
+  },
+  {
+    "full_name": "North Carolina Central Eagles",
+    "id": "par_01hqmkq8whedr9sbwaj09cbysa"
+  },
+  {
+    "full_name": "North Carolina Tar Heels",
+    "id": "par_01hqmkq8wjem6vddmq0bfrxjwt"
+  },
+  {
+    "full_name": "North Dakota Fighting Hawks",
+    "id": "par_01hqmkq8wkey3as43zn8v52jzq"
+  },
+  {
+    "full_name": "North Dakota St Bison",
+    "id": "par_01hqmkq8wmffyrhczgy0t09fee"
+  },
+  {
+    "full_name": "North Florida Ospreys",
+    "id": "par_01hqmkq8wnegette48bjfyr2w0"
+  },
+  {
+    "full_name": "North Texas Mean Green",
+    "id": "par_01hqmkq8wpfhvsc95zcr7hk1jr"
+  },
+  {
+    "full_name": "Northeastern Huskies",
+    "id": "par_01hqmkq8wqfn1854nrey0ec4d2"
+  },
+  {
+    "full_name": "Northern Arizona Lumberjacks",
+    "id": "par_01hqmkq8wrf2at7f5nc5get57z"
+  },
+  {
+    "full_name": "Northern Illinois Huskies",
+    "id": "par_01hqmkq8wsfps8ckhj3tsxj31x"
+  },
+  {
+    "full_name": "Northern Iowa Panthers",
+    "id": "par_01hqmkq8wtfhb9cq4wb77mwg59"
+  },
+  {
+    "full_name": "Northern Kentucky Norse",
+    "id": "par_01hqmkq8wve7et6py744743ynz"
+  },
+  {
+    "full_name": "Northwestern St Demons",
+    "id": "par_01hqmkq8wwetktv93fhzvny00w"
+  },
+  {
+    "full_name": "Northwestern Wildcats",
+    "id": "par_01hqmkq8wxfpm8v8g57n2mbp6v"
+  },
+  {
+    "full_name": "Notre Dame Fighting Irish",
+    "id": "par_01hqmkq8wyevvrt70hvvjck13w"
+  },
+  {
+    "full_name": "Oakland Golden Grizzlies",
+    "id": "par_01hqmkq8wzfr2an0tgkcq5384w"
+  },
+  {
+    "full_name": "Ohio Bobcats",
+    "id": "par_01hqmkq8x0ehptcr7rmgg8fd9e"
+  },
+  {
+    "full_name": "Ohio State Buckeyes",
+    "id": "par_01hqmkq8x1f8dr0z0zfyng9twn"
+  },
+  {
+    "full_name": "Oklahoma Sooners",
+    "id": "par_01hqmkq8x2e1htk3jrp1yvnj5w"
+  },
+  {
+    "full_name": "Oklahoma St Cowboys",
+    "id": "par_01hqmkq8x3f63smqe3wnykxjxq"
+  },
+  {
+    "full_name": "Old Dominion Monarchs",
+    "id": "par_01hqmkq8x4etn8hmxr9hf8sc1a"
+  },
+  {
+    "full_name": "Ole Miss Rebels",
+    "id": "par_01hqmkq8x5eraatx0kj5hnk662"
+  },
+  {
+    "full_name": "Omaha Mavericks",
+    "id": "par_01hqmkq8x6f1cv7fd1mjw0gkv9"
+  },
+  {
+    "full_name": "Oral Roberts Golden Eagles",
+    "id": "par_01hqmkq8x7ebab4spx27srnxw3"
+  },
+  {
+    "full_name": "Oregon Ducks",
+    "id": "par_01hqmkq8x8ezes21d5xv4gpc54"
+  },
+  {
+    "full_name": "Oregon St Beavers",
+    "id": "par_01hqmkq8x9ecjsm6sftjv1rr3x"
+  },
+  {
+    "full_name": "Pacific Tigers",
+    "id": "par_01hqmkq8xae0zr2hm0k10brpev"
+  },
+  {
+    "full_name": "Penn State Nittany Lions",
+    "id": "par_01hqmkq8xbec2bwwsdszx9ttjc"
+  },
+  {
+    "full_name": "Pennsylvania Quakers",
+    "id": "par_01hqmkq8xcfqzsftptbvmedw3z"
+  },
+  {
+    "full_name": "Pepperdine Waves",
+    "id": "par_01hqmkq8xdfpat430tmg8pzgg8"
+  },
+  {
+    "full_name": "Pfeiffer Falcons",
+    "id": "par_01hqmkq8xee4ktaj0d30mt0gck"
+  },
+  {
+    "full_name": "Pittsburgh Panthers",
+    "id": "par_01hqmkq8xfednbmfc1jb7chdjp"
+  },
+  {
+    "full_name": "Portland Pilots",
+    "id": "par_01hqmkq8xgf89tkbfgmw1qhdp9"
+  },
+  {
+    "full_name": "Portland St Vikings",
+    "id": "par_01hqmkq8xhf7z9pd31p1yh0q0z"
+  },
+  {
+    "full_name": "Prairie View Panthers",
+    "id": "par_01hqmkq8xjekhapawxnj3903e2"
+  },
+  {
+    "full_name": "Presbyterian Blue Hose",
+    "id": "par_01hqmkq8xkfntad8r21c5kt299"
+  },
+  {
+    "full_name": "Princeton Tigers",
+    "id": "par_01hqmkq8xme4psceh299chj3am"
+  },
+  {
+    "full_name": "Providence Friars",
+    "id": "par_01hqmkq8xne3z99q93fgd22n6n"
+  },
+  {
+    "full_name": "Purdue Boilermakers",
+    "id": "par_01hqmkq8xpexxtvm22ybp7y225"
+  },
+  {
+    "full_name": "Queens University Royals",
+    "id": "par_01hqmkq8xqff4bwfvmp4v1rwg2"
+  },
+  {
+    "full_name": "Quinnipiac Bobcats",
+    "id": "par_01hqmkq8xrfgdsta1rgpjwedf3"
+  },
+  {
+    "full_name": "Radford Highlanders",
+    "id": "par_01hqmkq8xsf3d9w4j8z4p3bcp6"
+  },
+  {
+    "full_name": "Regent University Royals",
+    "id": "par_01hqmkq8xtfpp8nbgk4q9e0ckg"
+  },
+  {
+    "full_name": "Rhode Island Rams",
+    "id": "par_01hqmkq8xvea9szw1a7pqxq9cb"
+  },
+  {
+    "full_name": "Rice Owls",
+    "id": "par_01hqmkq8xwf9vvqr533rv7g54g"
+  },
+  {
+    "full_name": "Richmond Spiders",
+    "id": "par_01hqmkq8xxevs9a46zty1a5j5h"
+  },
+  {
+    "full_name": "Rider Broncs",
+    "id": "par_01hqmkq8xye6v8rtd7tewxn1y1"
+  },
+  {
+    "full_name": "Robert Morris Colonials",
+    "id": "par_01hqmkq8xzf8a9sspjx49bkcyj"
+  },
+  {
+    "full_name": "Rutgers Scarlet Knights",
+    "id": "par_01hqmkq8y0egzb5gh5k85c9b8m"
+  },
+  {
+    "full_name": "SE Louisiana Lions",
+    "id": "par_01hqmkq8y1evd9ca35mw1vmb13"
+  },
+  {
+    "full_name": "SE Missouri St Redhawks",
+    "id": "par_01hqmkq8y2e17b60tqmw164xw2"
+  },
+  {
+    "full_name": "SIU-Edwardsville Cougars",
+    "id": "par_01hqmkq8y3e9d8cgef306dw9jp"
+  },
+  {
+    "full_name": "SMU Mustangs",
+    "id": "par_01hqmkq8y4e488kass1vswk9wc"
+  },
+  {
+    "full_name": "Sacramento St Hornets",
+    "id": "par_01hqmkq8y5fqyba01jreb33mez"
+  },
+  {
+    "full_name": "Sacred Heart Pioneers",
+    "id": "par_01hqmkq8y6em594wsv19p48q4m"
+  },
+  {
+    "full_name": "Saint Joseph's Hawks",
+    "id": "par_01hqmkq8y7fgk8x7wrda9ydqjt"
+  },
+  {
+    "full_name": "Saint Louis Billikens",
+    "id": "par_01hqmkq8y8f3ntz4gyyk65tv9w"
+  },
+  {
+    "full_name": "Saint Mary's Gaels",
+    "id": "par_01hqmkq8y9emk8dyxs7e5cj191"
+  },
+  {
+    "full_name": "Saint Peter's Peacocks",
+    "id": "par_01hqmkq8yae02v0jx17d7xff2q"
+  },
+  {
+    "full_name": "Sam Houston St Bearkats",
+    "id": "par_01hqmkq8ybfkdt6p8ktcv7y20v"
+  },
+  {
+    "full_name": "Samford Bulldogs",
+    "id": "par_01hqmkq8ycenvvqq902tdrs13v"
+  },
+  {
+    "full_name": "San Diego St Aztecs",
+    "id": "par_01hqmkq8ydfm6s9v7nc32cj6r7"
+  },
+  {
+    "full_name": "San Diego Toreros",
+    "id": "par_01hqmkq8yeefk9bvdm1hzf1dzt"
+  },
+  {
+    "full_name": "San Francisco Dons",
+    "id": "par_01hqmkq8yfen4b285xwb8wytfd"
+  },
+  {
+    "full_name": "San Jos\u00e9 St Spartans",
+    "id": "par_01hqmkq8ygfxvva222gakdhyxg"
+  },
+  {
+    "full_name": "Santa Clara Broncos",
+    "id": "par_01hqmkq8yhe6xamwqp4fwg3g30"
+  },
+  {
+    "full_name": "Savannah St Tigers",
+    "id": "par_01hqmkq8yjfpja4xhes6dp77yc"
+  },
+  {
+    "full_name": "Seattle Redhawks",
+    "id": "par_01hqmkq8ykffa86seqjtjqs4vn"
+  },
+  {
+    "full_name": "Seton Hall Pirates",
+    "id": "par_01hqmkq8yme1srxychbp1dm56k"
+  },
+  {
+    "full_name": "Siena Saints",
+    "id": "par_01hqmkq8ynf19bpynqtf33dhw3"
+  },
+  {
+    "full_name": "Sonoma State Seawolves",
+    "id": "par_01hqmkq8ypfq78x5s0jrfvj3r7"
+  },
+  {
+    "full_name": "South Alabama Jaguars",
+    "id": "par_01hqmkq8yqf0psbm92aae94ms2"
+  },
+  {
+    "full_name": "South Carolina Gamecocks",
+    "id": "par_01hqmkq8yrebnvq0ehz52d2n2g"
+  },
+  {
+    "full_name": "South Carolina St Bulldogs",
+    "id": "par_01hqmkq8ysfrgvgs28zrht2ket"
+  },
+  {
+    "full_name": "South Carolina Upstate Spartans",
+    "id": "par_01hqmkq8ytesv85nma49976av0"
+  },
+  {
+    "full_name": "South Dakota Coyotes",
+    "id": "par_01hqmkq8yve29r4md88evt2ybd"
+  },
+  {
+    "full_name": "South Dakota St Jackrabbits",
+    "id": "par_01hqmkq8ywe3y9ra2cnqwbssr6"
+  },
+  {
+    "full_name": "South Florida Bulls",
+    "id": "par_01hqmkq8yxfmjt57csxk2awmtj"
+  },
+  {
+    "full_name": "Southern Illinois Salukis",
+    "id": "par_01hqmkq8yyf1srqjk6r6j3q7ec"
+  },
+  {
+    "full_name": "Southern Indiana Screaming Eagles",
+    "id": "par_01hqmkq8yzejhtg7b0kdzg4hza"
+  },
+  {
+    "full_name": "Southern Jaguars",
+    "id": "par_01hqmkq8z0e6ca3h0pampyeg9t"
+  },
+  {
+    "full_name": "Southern Miss Golden Eagles",
+    "id": "par_01hqmkq8z1ffbvnchhw9xcn3r9"
+  },
+  {
+    "full_name": "Southern Utah Thunderbirds",
+    "id": "par_01hqmkq8z2e2pv10hybwj15af8"
+  },
+  {
+    "full_name": "Spalding Golden Eagles",
+    "id": "par_01hqmkq8z3e3jvqe7nyjsyvb9k"
+  },
+  {
+    "full_name": "St. Bonaventure Bonnies",
+    "id": "par_01hqmkq8z4eg4apdpvz0j238jt"
+  },
+  {
+    "full_name": "St. Francis (PA) Red Flash",
+    "id": "par_01hqmkq8z5fwyr32pdyfp1trsh"
+  },
+  {
+    "full_name": "St. Francis BKN Terriers",
+    "id": "par_01hqmkq8z6eknthp5jhreanvfz"
+  },
+  {
+    "full_name": "St. John's Red Storm",
+    "id": "par_01hqmkq8z7ftx9t0ghehsnaf8s"
+  },
+  {
+    "full_name": "St. Thomas (MN) Tommies",
+    "id": "par_01hqmkq8z8ft6v53sq52a3ne8w"
+  },
+  {
+    "full_name": "Stanford Cardinal",
+    "id": "par_01hqmkq8z9fcz9xw1vknsxj7hj"
+  },
+  {
+    "full_name": "Stephen F. Austin Lumberjacks",
+    "id": "par_01hqmkq8zae73rhcnckaz1wpn9"
+  },
+  {
+    "full_name": "Stetson Hatters",
+    "id": "par_01hqmkq8zbe6ar7ear021zw1vz"
+  },
+  {
+    "full_name": "Stonehill Skyhawks",
+    "id": "par_01hqmkq8zcfq3by30p453sa28f"
+  },
+  {
+    "full_name": "Stony Brook Seawolves",
+    "id": "par_01hqmkq8zdepm931e8h6s0qfa0"
+  },
+  {
+    "full_name": "Syracuse Orange",
+    "id": "par_01hqmkq8zef8cb59gvn3mpdevn"
+  },
+  {
+    "full_name": "TCU Horned Frogs",
+    "id": "par_01hqmkq8zff5ss9g6459whnsvm"
+  },
+  {
+    "full_name": "Tarleton State Texans",
+    "id": "par_01hqmkq8zgfmfb784yf6e59d1n"
+  },
+  {
+    "full_name": "Temple Owls",
+    "id": "par_01hqmkq8zhe7b94j9gnse5q2bj"
+  },
+  {
+    "full_name": "Tenn-Martin Skyhawks",
+    "id": "par_01hqmkq8zjf01rc58mwra6kz4r"
+  },
+  {
+    "full_name": "Tennessee St Tigers",
+    "id": "par_01hqmkq8zkesb9yn0ar7scehbc"
+  },
+  {
+    "full_name": "Tennessee Tech Golden Eagles",
+    "id": "par_01hqmkq8zmfad9mz4920cv5ch4"
+  },
+  {
+    "full_name": "Tennessee Volunteers",
+    "id": "par_01hqmkq8znevgs1297cyxyeg97"
+  },
+  {
+    "full_name": "Texas A&M Aggies",
+    "id": "par_01hqmkq8zpeag8z4sqggtazr1r"
+  },
+  {
+    "full_name": "Texas A&M-CC Islanders",
+    "id": "par_01hqmkq8zqej3sq3ndaaht3sfr"
+  },
+  {
+    "full_name": "Texas Longhorns",
+    "id": "par_01hqmkq8zseec951s4esweq4mn"
+  },
+  {
+    "full_name": "Texas Southern Tigers",
+    "id": "par_01hqmkq8zteq0anfjywpeqk2va"
+  },
+  {
+    "full_name": "Texas State Bobcats",
+    "id": "par_01hqmkq8zvfnyt3g3kbn92bsb5"
+  },
+  {
+    "full_name": "Texas Tech Red Raiders",
+    "id": "par_01hqmkq8zwfggbhbm5e46hq701"
+  },
+  {
+    "full_name": "The Citadel Bulldogs",
+    "id": "par_01hqmkq8zxf688b5p46raaxfv4"
+  },
+  {
+    "full_name": "Toledo Rockets",
+    "id": "par_01hqmkq8zyf7p9vd03xt5dsv0j"
+  },
+  {
+    "full_name": "Towson Tigers",
+    "id": "par_01hqmkq8zzfmqvyjnsk6n09x5y"
+  },
+  {
+    "full_name": "Troy Trojans",
+    "id": "par_01hqmkq900ekcv4489atnyz940"
+  },
+  {
+    "full_name": "Tulane Green Wave",
+    "id": "par_01hqmkq901fcza7s3pa6170amh"
+  },
+  {
+    "full_name": "Tulsa Golden Hurricane",
+    "id": "par_01hqmkq902f4vtbhvdc70pjkex"
+  },
+  {
+    "full_name": "UAB Blazers",
+    "id": "par_01hqmkq903f0gt8jewbyt10swn"
+  },
+  {
+    "full_name": "UC Davis Aggies",
+    "id": "par_01hqmkq904estaqtnknk98enzm"
+  },
+  {
+    "full_name": "UC Irvine Anteaters",
+    "id": "par_01hqmkq905f2qa6krw3r3vak01"
+  },
+  {
+    "full_name": "UC Riverside Highlanders",
+    "id": "par_01hqmkq906fafs3cbbwz6qpd6r"
+  },
+  {
+    "full_name": "UC San Diego Tritons",
+    "id": "par_01hqmkq907fgeafttd7cygxy6k"
+  },
+  {
+    "full_name": "UC Santa Barbara Gauchos",
+    "id": "par_01hqmkq908e63t23qkqjs8zssf"
+  },
+  {
+    "full_name": "UCF Knights",
+    "id": "par_01hqmkq909f4zagkjnrw7c2rxn"
+  },
+  {
+    "full_name": "UCLA Bruins",
+    "id": "par_01hqmkq90aej0tyjja4c4yg23p"
+  },
+  {
+    "full_name": "UConn Huskies",
+    "id": "par_01hqmkq90bf1has6fhmjd38vjm"
+  },
+  {
+    "full_name": "UIC Flames",
+    "id": "par_01hqmkq90ce13r69krwy3tvzw3"
+  },
+  {
+    "full_name": "UL Monroe Warhawks",
+    "id": "par_01hqmkq90dfqk87448ypcw611p"
+  },
+  {
+    "full_name": "UMBC Retrievers",
+    "id": "par_01hqmkq90eez6tevc34rbe4dqb"
+  },
+  {
+    "full_name": "UMKC Kangaroos",
+    "id": "par_01hqmkq90ffecbtt5ef1e38kyr"
+  },
+  {
+    "full_name": "UMass Lowell River Hawks",
+    "id": "par_01hqmkq90gesws0vzx2mdmc985"
+  },
+  {
+    "full_name": "UNC Asheville Bulldogs",
+    "id": "par_01hqmkq90hezvbnfbqj5djj2p7"
+  },
+  {
+    "full_name": "UNC Greensboro Spartans",
+    "id": "par_01hqmkq90je25b4tbhzqx09nq3"
+  },
+  {
+    "full_name": "UNC Wilmington Seahawks",
+    "id": "par_01hqmkq90kfhgsykz9mj0qtmh3"
+  },
+  {
+    "full_name": "UNLV Rebels",
+    "id": "par_01hqmkq90menyace2gn3w5c5ee"
+  },
+  {
+    "full_name": "USC Trojans",
+    "id": "par_01hqmkq90nf08tcc7s0x1p80sx"
+  },
+  {
+    "full_name": "UT Rio Grande Valley Vaqueros",
+    "id": "par_01hqmkq90pe3tvkt5jrd9wmq2t"
+  },
+  {
+    "full_name": "UT-Arlington Mavericks",
+    "id": "par_01hqmkq90qf07vgx1cs5s39ez5"
+  },
+  {
+    "full_name": "UTEP Miners",
+    "id": "par_01hqmkq90re93bwtsby831fqcc"
+  },
+  {
+    "full_name": "UTSA Roadrunners",
+    "id": "par_01hqmkq90sfdwvfstq1t9p88t2"
+  },
+  {
+    "full_name": "Utah State Aggies",
+    "id": "par_01hqmkq90tf85t02v7kn5dp7zd"
+  },
+  {
+    "full_name": "Utah Tech Trailblazers",
+    "id": "par_01hqmkq90vf1fbqen90nfmk8hc"
+  },
+  {
+    "full_name": "Utah Utes",
+    "id": "par_01hqmkq90wfdwrm6d9q3h98xk3"
+  },
+  {
+    "full_name": "Utah Valley Wolverines",
+    "id": "par_01hqmkq90xfsyr02rt8b1127mr"
+  },
+  {
+    "full_name": "VCU Rams",
+    "id": "par_01hqmkq90yes0aekzm2h9a6nyy"
+  },
+  {
+    "full_name": "VMI Keydets",
+    "id": "par_01hqmkq90zewbt34vnbnbd4qe8"
+  },
+  {
+    "full_name": "Valparaiso Beacons",
+    "id": "par_01hqmkq910evzb20xhp7ensqs8"
+  },
+  {
+    "full_name": "Vanderbilt Commodores",
+    "id": "par_01hqmkq911fqw8dcys2rsnmywa"
+  },
+  {
+    "full_name": "Vermont Catamounts",
+    "id": "par_01hqmkq912f95sw1d7k8ke88mc"
+  },
+  {
+    "full_name": "Villanova Wildcats",
+    "id": "par_01hqmkq913ff1ssxn3e3wqjeye"
+  },
+  {
+    "full_name": "Virginia Cavaliers",
+    "id": "par_01hqmkq914f2vb2bb6dg0c63jq"
+  },
+  {
+    "full_name": "Virginia Tech Hokies",
+    "id": "par_01hqmkq915e8v9v83r44jzcx7d"
+  },
+  {
+    "full_name": "Wagner Seahawks",
+    "id": "par_01hqmkq916ebr8dmxax9wktnk1"
+  },
+  {
+    "full_name": "Wake Forest Demon Deacons",
+    "id": "par_01hqmkq917fh0t9b9ch0qfv62m"
+  },
+  {
+    "full_name": "Washington Huskies",
+    "id": "par_01hqmkq918eyha4eqz1y8hq5ve"
+  },
+  {
+    "full_name": "Washington St Cougars",
+    "id": "par_01hqmkq919f2kaeb3h53xhc7zx"
+  },
+  {
+    "full_name": "Weber State Wildcats",
+    "id": "par_01hqmkq91ae19bzqheadk6h9qr"
+  },
+  {
+    "full_name": "West Florida Argonauts",
+    "id": "par_01m6qq6ddyfbfv5hapag3q0yqx"
+  },
+  {
+    "full_name": "West Georgia Wolves",
+    "id": "par_01jbwgaxg4erpasgmw5fyxh8p0"
+  },
+  {
+    "full_name": "West Virginia Mountaineers",
+    "id": "par_01hqmkq91bfh89pjzaecsm9e7r"
+  },
+  {
+    "full_name": "Western Carolina Catamounts",
+    "id": "par_01hqmkq91cekk8kggbw62f4436"
+  },
+  {
+    "full_name": "Western Illinois Leathernecks",
+    "id": "par_01hqmkq91df4nrg5s6w9acvvvn"
+  },
+  {
+    "full_name": "Western Kentucky Hilltoppers",
+    "id": "par_01hqmkq91efsprnhcag9pkgg3h"
+  },
+  {
+    "full_name": "Western Michigan Broncos",
+    "id": "par_01hqmkq91ffk2s2qsj8fwtehkn"
+  },
+  {
+    "full_name": "Western State Colorado Mountaineers",
+    "id": "par_01hqmkq91gefcvks53kbqjh883"
+  },
+  {
+    "full_name": "Wichita St Shockers",
+    "id": "par_01hqmkq91hemtazjrt2ebq5faf"
+  },
+  {
+    "full_name": "William & Mary Tribe",
+    "id": "par_01hqmkq91jf1rs536786v5vjm7"
+  },
+  {
+    "full_name": "Winthrop Eagles",
+    "id": "par_01hqmkq91kff2r5ybbf2qra49a"
+  },
+  {
+    "full_name": "Wisconsin Badgers",
+    "id": "par_01hqmkq91mf6zvxmrnme2yxjwf"
+  },
+  {
+    "full_name": "Wofford Terriers",
+    "id": "par_01hqmkq91nebdvbh7yfnqpx9c1"
+  },
+  {
+    "full_name": "Wright St Raiders",
+    "id": "par_01hqmkq91pfg4vwyr3d472z9nd"
+  },
+  {
+    "full_name": "Wyoming Cowboys",
+    "id": "par_01hqmkq91qf0q8wt72hb8y9s1h"
+  },
+  {
+    "full_name": "Xavier Musketeers",
+    "id": "par_01hqmkq91re49bprgbpv4vcfry"
+  },
+  {
+    "full_name": "Yale Bulldogs",
+    "id": "par_01hqmkq91seytra09hc7ehhfyk"
+  },
+  {
+    "full_name": "Youngstown St Penguins",
+    "id": "par_01hqmkq91te688n4fvtrzfvhqa"
+  }
+]

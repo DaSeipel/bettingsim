@@ -35,6 +35,7 @@ from ui.record import (
 EASTERN = ZoneInfo("America/New_York")
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "data" / "cache" / "ncaab_picks_lock.json"
+SKIP_PATH = ROOT / "data" / "cache" / "ncaab_slate_skips.json"
 DECISION_LOG = ROOT / "data" / "cache" / "ncaab_decision_log" / "all_decisions.csv"
 ODDS_DB = ROOT / "data" / "odds.db"
 NAME_MAP = ROOT / "data" / "ncaab" / "team_name_map.csv"
@@ -627,6 +628,33 @@ def _today_table(card: pd.DataFrame, today: date) -> None:
     )
 
 
+def _skipped_line(today: date) -> None:
+    if not SKIP_PATH.exists():
+        return
+    try:
+        payload = json.loads(SKIP_PATH.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return
+    if str(payload.get("game_date") or "") != today.isoformat():
+        return
+    rows = payload.get("skipped") or []
+    if not isinstance(rows, list):
+        return
+    names = sum(1 for row in rows if row.get("reason") == "name")
+    neutral = sum(1 for row in rows if row.get("reason") == "neutral")
+    label = f"{len(rows)} games skipped ({names} names, {neutral} neutral)"
+    with st.expander(label):
+        if not rows:
+            st.caption("None.")
+            return
+        for row in rows:
+            away = str(row.get("away") or "")
+            home = str(row.get("home") or "")
+            reason = "name" if row.get("reason") == "name" else "neutral"
+            detail = str(row.get("detail") or "")
+            st.markdown(f"{away} @ {home} — {reason}. {detail}")
+
+
 def _last_night(
     shadow: pd.DataFrame,
     today: date,
@@ -799,6 +827,7 @@ def render_today(
     _pending_banner(_needs_results(history, today))
     _kpis(card, shadow, today, profit_for_result)
     _today_table(card, today)
+    _skipped_line(today)
     _last_night(shadow, today, profit_for_result)
     _chart(shadow, profit_for_result)
     _records(history, profit_for_result)
