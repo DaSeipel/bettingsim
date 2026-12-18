@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Optional
 from zoneinfo import ZoneInfo
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
@@ -651,7 +651,7 @@ def _load_fetch_mlb_odds_module():
     """Load scripts/fetch_mlb_odds.py without requiring scripts/ to be a package."""
     import importlib.util
 
-    path = ROOT / "scripts" / "fetch_mlb_odds.py"
+    path = ROOT / "scripts" / "archive" / "mlb" / "fetch_mlb_odds.py"
     spec = importlib.util.spec_from_file_location("fetch_mlb_odds", path)
     if spec is None or spec.loader is None:
         raise ImportError(f"Cannot load {path}")

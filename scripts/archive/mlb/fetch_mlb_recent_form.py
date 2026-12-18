@@ -38,7 +38,7 @@ import requests
 REQUEST_TIMEOUT = 30
 REQUEST_SLEEP_S = 0.12
 BASE = "https://statsapi.mlb.com/api/v1"
-APP_ROOT = Path(__file__).resolve().parent.parent
+APP_ROOT = Path(__file__).resolve().parents[3]
 OUTPUT_PATH = APP_ROOT / "data" / "mlb" / "recent_form.csv"
 
 MAX_GAMES = 7

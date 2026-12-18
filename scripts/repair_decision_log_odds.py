@@ -31,7 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from engine.mlb_engine import value_summary_moneyline  # noqa: E402
-from scripts.fetch_mlb_odds import (  # noqa: E402
+from scripts.archive.mlb.fetch_mlb_odds import (  # noqa: E402
     _norm_team,
     _parse_iso_utc,
     select_odds_candidate,

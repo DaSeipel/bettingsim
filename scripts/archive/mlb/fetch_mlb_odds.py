@@ -38,7 +38,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-APP_ROOT = Path(__file__).resolve().parent.parent
+APP_ROOT = Path(__file__).resolve().parents[3]
 if str(APP_ROOT) not in sys.path:
     sys.path.insert(0, str(APP_ROOT))
 os.chdir(APP_ROOT)

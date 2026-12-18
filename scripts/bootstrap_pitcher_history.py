@@ -7,6 +7,7 @@ Default is dry-run. Use --apply to write cumulative upserts into pitcher_stats.c
 from __future__ import annotations
 
 import argparse
+import sys
 import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -14,6 +15,8 @@ from typing import Any
 
 import pandas as pd
 import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "archive" / "mlb"))
 
 from fetch_mlb_pitchers import (
     OUTPUT_PATH,

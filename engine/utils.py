@@ -46,6 +46,25 @@ def ncaab_season(on_date: Optional[date] = None) -> int:
     return on_date.year + 1 if on_date.month >= 10 else on_date.year
 
 
+# Record seasons are Nov 1 through that season's title game, not the October key.
+NCAAB_RECORD_SEASONS = (
+    (2026, date(2025, 11, 1), date(2026, 4, 6)),
+    (2027, date(2026, 11, 1), date(2027, 4, 12)),
+)
+
+
+def ncaab_record_season(game_date: Any) -> Optional[int]:
+    """Season key from the game date. 2026 is 2025-26 through the April 6 title game. 2027 is 2026-27."""
+    parsed = parse_date(game_date)
+    if parsed is None:
+        return None
+    day = parsed.date()
+    for season, start, end in NCAAB_RECORD_SEASONS:
+        if start <= day <= end:
+            return season
+    return None
+
+
 def game_season_from_date(game_date: Any) -> Optional[int]:
     """
     Derive season (end year) from game_date. Oct+ -> next year; else current year.

@@ -136,14 +136,28 @@ def _grade_pending_through_title(scores: pd.DataFrame) -> tuple[int, int]:
     return len(pending), graded
 
 
+def _eastern_today():
+    return datetime.now(ZoneInfo("America/New_York")).date()
+
+
+def _game_date(value) -> datetime | None:
+    text = str(value or "")[:10]
+    try:
+        return datetime.strptime(text, "%Y-%m-%d")
+    except ValueError:
+        return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Grade shadow NCAAB plays and void post-title rows.")
     parser.add_argument("--date", help="Grade this slate date only (YYYY-MM-DD).")
     parser.add_argument("--previous-day", action="store_true", help="Grade yesterday in America/New_York.")
     args = parser.parse_args()
+    today = _eastern_today()
+    yesterday = (today - timedelta(days=1)).isoformat()
     grade_date = args.date
     if args.previous_day:
-        grade_date = (datetime.now(ZoneInfo("America/New_York")) - timedelta(days=1)).date().isoformat()
+        grade_date = yesterday
 
     voided = void_ncaab_after_title()
     scores = _scores()
@@ -158,12 +172,19 @@ def main() -> int:
         print("No shadow rows.")
         print(f"Voided after {TITLE_GAME}: {voided}. Pending through title game: {pending_n}, graded {pending_graded}.")
         return 0
+    dates = hist["Date"].astype(str).str[:10]
     shadow = hist["build_status"].astype(str).eq("shadow")
     if grade_date:
-        shadow = shadow & hist["Date"].astype(str).str[:10].eq(grade_date)
+        shadow = shadow & dates.eq(grade_date)
+        scope = grade_date
+    else:
+        # Catch up every earlier slate. Today's card is still in progress at 09:00 and 11:00.
+        shadow = shadow & dates.le(yesterday) & dates.ne("") & dates.ne("nan")
+        scope = f"all ungraded shadow plays through {yesterday}"
     if not shadow.any():
         print("No shadow rows.")
         print(f"Voided after {TITLE_GAME}: {voided}. Pending through title game: {pending_n}, graded {pending_graded}.")
+        print("Missing finals 2+ days late: 0.")
         return 0
     for col in ("Actual_Margin", "ATS_Result", "Closing_Spread", "CLV_Pts", "Line_Source"):
         if col not in hist.columns:
@@ -208,7 +229,21 @@ def main() -> int:
                 clv_n += 1
         synced += apply_ncaab_shadow_grade(day, home, away, result_letter, close_line, clv)
     hist.to_csv(HIST, index=False)
-    scope = grade_date or "all shadow dates"
+    late_cutoff = today - timedelta(days=2)
+    late = 0
+    for idx, row in hist.loc[shadow].iterrows():
+        result = hist.at[idx, "ATS_Result"]
+        if pd.notna(result) and str(result).strip() not in ("", "nan"):
+            continue
+        game_day = _game_date(row.get("Date"))
+        if game_day is None or game_day.date() > late_cutoff:
+            continue
+        late += 1
+        home, away = str(row.get("Home") or ""), str(row.get("Away") or "")
+        print(
+            f"MISSING FINAL: {game_day.date().isoformat()} {away} @ {home} "
+            "still has no final 2 days after the game."
+        )
     print(
         f"Shadow rows {int(shadow.sum())} ({scope}). "
         f"Graded against the pick-time Odds API line: {graded}. Close/CLV filled: {clv_n}. "
@@ -218,6 +253,7 @@ def main() -> int:
         f"Voided after the {TITLE_GAME} title game: {voided}. "
         f"Pending on or before that date: {pending_n}, graded from finals: {pending_graded}."
     )
+    print(f"Missing finals 2+ days late: {late}.")
     return 0
 
 

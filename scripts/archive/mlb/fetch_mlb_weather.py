@@ -31,7 +31,7 @@ from zoneinfo import ZoneInfo
 
 import requests
 
-APP_ROOT = Path(__file__).resolve().parent.parent
+APP_ROOT = Path(__file__).resolve().parents[3]
 ODDS_PATH_CACHE = APP_ROOT / "data" / "cache" / "live_mlb_odds.json"
 ODDS_PATH_FALLBACK = APP_ROOT / "data" / "odds" / "live_mlb_odds.json"
 OUT_PATH = APP_ROOT / "data" / "cache" / "mlb_weather.json"

@@ -12,6 +12,8 @@ from zoneinfo import ZoneInfo
 
 EASTERN = ZoneInfo("America/New_York")
 PIPELINE_FRESH_HOURS = 6
+# Archived after the 2026 season. Data and play_history stay; the dashboard hides MLB.
+ENABLE_MLB = False
 APP_ROOT = Path(__file__).resolve().parents[1]
 
 PIPELINE_CACHE_PATHS = {
@@ -84,10 +86,13 @@ def season_note(sport: str) -> str:
 
 
 def active_sports(on_date: date | None = None) -> dict[str, bool]:
-    return {
+    flags = {
         sport: sport_is_in_season(sport, on_date)
         for sport in SPORT_CONFIG
     }
+    if not ENABLE_MLB:
+        flags["MLB"] = False
+    return flags
 
 
 def _parse_timestamp(raw: object) -> datetime | None:

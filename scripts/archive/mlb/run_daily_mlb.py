@@ -9,16 +9,16 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[3]
 CACHE_PATH = ROOT / "data" / "cache" / "mlb_value_plays.json"
 
 STEPS: list[tuple[str, list[str]]] = [
-    ("Fetching odds", ["scripts/fetch_mlb_odds.py", "--force"]),
-    ("Fetching weather", ["scripts/fetch_mlb_weather.py"]),
-    ("Fetching pitchers", ["scripts/fetch_mlb_pitchers.py"]),
-    ("Fetching team stats", ["scripts/fetch_mlb_stats.py", "--season-blend"]),
-    ("Fetching recent form", ["scripts/fetch_mlb_recent_form.py"]),
-    ("Predicting MLB picks", ["scripts/predict_mlb.py"]),
+    ("Fetching odds", ["scripts/archive/mlb/fetch_mlb_odds.py", "--force"]),
+    ("Fetching weather", ["scripts/archive/mlb/fetch_mlb_weather.py"]),
+    ("Fetching pitchers", ["scripts/archive/mlb/fetch_mlb_pitchers.py"]),
+    ("Fetching team stats", ["scripts/archive/mlb/fetch_mlb_stats.py", "--season-blend"]),
+    ("Fetching recent form", ["scripts/archive/mlb/fetch_mlb_recent_form.py"]),
+    ("Predicting MLB picks", ["scripts/archive/mlb/predict_mlb.py"]),
 ]
 
 

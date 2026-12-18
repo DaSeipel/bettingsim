@@ -42,7 +42,7 @@ import requests
 REQUEST_TIMEOUT = 35
 REQUEST_SLEEP_S = 0.15
 BASE = "https://statsapi.mlb.com/api/v1"
-APP_ROOT = Path(__file__).resolve().parent.parent
+APP_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_ODDS_PATH = APP_ROOT / "data" / "odds" / "live_mlb_odds.json"
 OUTPUT_PATH = APP_ROOT / "data" / "mlb" / "pitcher_stats.csv"
 META_PATH = APP_ROOT / "data" / "mlb" / "pitcher_stats_meta.json"

@@ -70,3 +70,64 @@ Traceback (most recent call last):
     raise KeyError(key) from err
 KeyError: 'seed_diff'
 FAILED predict_games.py (exit 1).
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Possible unsplit team names (63):
+  UNSPLIT SEASON GAME TEAM: American Int'l
+  UNSPLIT SEASON GAME TEAM: Arkansas Baptist
+  UNSPLIT SEASON GAME TEAM: Arkansas Monticello
+  UNSPLIT SEASON GAME TEAM: Azusa Pacific
+  UNSPLIT SEASON GAME TEAM: Cal Poly Humboldt
+  UNSPLIT SEASON GAME TEAM: Campbellsville
+  UNSPLIT SEASON GAME TEAM: Central Penn
+  UNSPLIT SEASON GAME TEAM: Coastal Georgia
+  UNSPLIT SEASON GAME TEAM: Colorado Christian
+  UNSPLIT SEASON GAME TEAM: Colorado Col.
+  UNSPLIT SEASON GAME TEAM: Columbia (SC)
+  UNSPLIT SEASON GAME TEAM: Columbia Int'l
+  UNSPLIT SEASON GAME TEAM: Cornell College
+  UNSPLIT SEASON GAME TEAM: Eastern Oregon
+  UNSPLIT SEASON GAME TEAM: Fresno Pacific
+  UNSPLIT SEASON GAME TEAM: Georgia Gwinnett
+  UNSPLIT SEASON GAME TEAM: HiloHawaii
+  UNSPLIT SEASON GAME TEAM: Howard Payne
+  UNSPLIT SEASON GAME TEAM: JWU (Providence)
+  UNSPLIT SEASON GAME TEAM: Kansas Christian
+  UNSPLIT SEASON GAME TEAM: Kent St.-Tuscarawas
+  UNSPLIT SEASON GAME TEAM: Kentucky St.
+  UNSPLIT SEASON GAME TEAM: Maine Maritime
+  UNSPLIT SEASON GAME TEAM: Michigan-Dearborn
+  UNSPLIT SEASON GAME TEAM: Monmouth (IL)
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+UNMATCHED ODDS API TEAMS (not written; predict will skip them):
+  UNMATCHED TEAM: Cleveland St Vikings
+  UNMATCHED TEAM: Holy Cross Crusaders
+  UNMATCHED TEAM: Idaho State Bengals
+  UNMATCHED TEAM: Manhattan Jaspers
+  UNMATCHED TEAM: Middle Tennessee Blue Raiders
+  UNMATCHED TEAM: Mt. St. Mary's Mountaineers
+  UNMATCHED TEAM: Murray St Racers
+  UNMATCHED TEAM: North Dakota Fighting Hawks
+  UNMATCHED TEAM: Oklahoma Sooners
+  UNMATCHED TEAM: UAB Blazers
+  UNMATCHED TEAM: Wagner Seahawks
+/Users/robertseipel/Library/Python/3.9/lib/python/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+UNMATCHED TEAM: Murray St Racers — game skipped, not guessed
+UNMATCHED TEAM: Holy Cross Crusaders — game skipped, not guessed
+UNMATCHED TEAM: Wagner Seahawks — game skipped, not guessed
+UNMATCHED TEAM: Manhattan Jaspers — game skipped, not guessed
+UNMATCHED TEAM: Mt. St. Mary's Mountaineers — game skipped, not guessed
+UNMATCHED TEAM: UAB Blazers — game skipped, not guessed
+UNMATCHED TEAM: Middle Tennessee Blue Raiders — game skipped, not guessed
+NEUTRAL UNKNOWN: Grambling St Tigers @ Duke Blue Devils — ESPN had no flag; Barttorvik results have no venue or neutral column, so the game is left off the slate
+UNMATCHED TEAM: North Dakota Fighting Hawks — game skipped, not guessed
+NEUTRAL UNKNOWN: Nicholls St Colonels @ Houston Christian Huskies — ESPN had no flag; Barttorvik results have no venue or neutral column, so the game is left off the slate
+UNMATCHED TEAM: Idaho State Bengals — game skipped, not guessed
+UNMATCHED TEAM: Oklahoma Sooners — game skipped, not guessed
+UNMATCHED TEAM: Cleveland St Vikings — game skipped, not guessed

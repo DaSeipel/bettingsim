@@ -31,6 +31,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
+if str(ROOT / "scripts" / "archive" / "mlb") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts" / "archive" / "mlb"))
 
 import pandas as pd
 

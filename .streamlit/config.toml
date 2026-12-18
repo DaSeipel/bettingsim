@@ -5,6 +5,9 @@ maxUploadSize = 200
 [browser]
 gatherUsageStats = false
 
+[client]
+toolbarMode = "viewer"
+
 [theme]
 primaryColor = "#7ec8e3"
 backgroundColor = "#0e1117"

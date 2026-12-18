@@ -77,7 +77,7 @@ from engine.betting_models import (
     consensus_totals,
     consensus_moneyline,
 )
-from ui.config import load_pipeline_cache, sport_is_in_season
+from ui.config import ENABLE_MLB, load_pipeline_cache, sport_is_in_season
 from ui.plays import render_mlb_plays_tab, render_ncaab_plays_tab
 from ui.record import render_ncaab_record, render_overall_record
 from ui.styles import inject_dashboard_styles
@@ -3385,11 +3385,21 @@ if _unresolved_stale > 0:
 # Four stable top-level destinations; live/history/tool details sit one level down.
 tab_today, tab_plays, tab_record, tab_tools = st.tabs(["TODAY", "PLAYS", "RECORD", "TOOLS"])
 with tab_plays:
-    tab_mlb, tab_ncaab = st.tabs(["MLB", "NCAAB"])
+    if ENABLE_MLB:
+        tab_mlb, tab_ncaab = st.tabs(["MLB", "NCAAB"])
+    else:
+        (tab_ncaab,) = st.tabs(["NCAAB"])
+        tab_mlb = None
 with tab_record:
-    tab_overall, tab_mlb_record, tab_play_history, tab_mark_results = st.tabs(
-        ["Overall", "MLB", "NCAAB", "Mark Results"]
-    )
+    if ENABLE_MLB:
+        tab_overall, tab_mlb_record, tab_play_history, tab_mark_results = st.tabs(
+            ["Overall", "MLB", "NCAAB", "Mark Results"]
+        )
+    else:
+        tab_overall, tab_play_history, tab_mark_results = st.tabs(
+            ["Overall", "NCAAB", "Mark Results"]
+        )
+        tab_mlb_record = None
 with tab_tools:
     tab_manual_odds, tab_game_lookup = st.tabs(["Manual Odds", "Game Lookup"])
 
@@ -3428,8 +3438,9 @@ with tab_ncaab:
         market_labels=MARKET_LABELS,
     )
 
-with tab_mlb:
-    render_mlb_plays_tab(
+if ENABLE_MLB and tab_mlb is not None:
+    with tab_mlb:
+        render_mlb_plays_tab(
         mlb_df=_mlb_today_df,
         mlb_cache_name=MLB_VALUE_PLAYS_JSON_PATH.name,
         format_american=format_american,
@@ -3849,178 +3860,179 @@ if False:
             except Exception as e:
                 st.error(f"Could not save picks — {e}")
 
-with tab_mlb_record:
-    st.subheader("MLB Record")
-    # Pre-May 3 picks ran during a broken pipeline (pitcher CSV overwritten daily, no cumulative starter data).
-    # Tracked picks below reflect only the cleanly-piped model.
-    MLB_PIPELINE_START_DATE = "2026-05-03"
-    st.caption(
-        "Tracking moneyline picks with edge ≥ 5% from May 3, 2026 onward "
-        "(when the pitcher data pipeline was fixed)."
-    )
-    _STAKE = 10.0
-    _today = date.today()
-    _today_iso = _today.isoformat()
-    _yesterday_iso = (_today - timedelta(days=1)).isoformat()
-    _mlb_pipeline_start = date.fromisoformat(MLB_PIPELINE_START_DATE)
-
-    _mlb_all_raw = load_play_history(league="MLB")
-    if _mlb_all_raw.empty:
-        _mlb_record_all_bets = pd.DataFrame()
-    else:
-        _mlb_record_all_bets = _dedupe_play_history_natural_key(_mlb_all_raw.copy())
-        _mlb_record_all_bets["result_clean"] = _mlb_record_all_bets["result"].apply(
-            lambda x: str(x).strip().upper() if x is not None and not pd.isna(x) else None
+if ENABLE_MLB and tab_mlb_record is not None:
+    with tab_mlb_record:
+        st.subheader("MLB Record")
+        # Pre-May 3 picks ran during a broken pipeline (pitcher CSV overwritten daily, no cumulative starter data).
+        # Tracked picks below reflect only the cleanly-piped model.
+        MLB_PIPELINE_START_DATE = "2026-05-03"
+        st.caption(
+            "Tracking moneyline picks with edge ≥ 5% from May 3, 2026 onward "
+            "(when the pitcher data pipeline was fixed)."
         )
+        _STAKE = 10.0
+        _today = date.today()
+        _today_iso = _today.isoformat()
+        _yesterday_iso = (_today - timedelta(days=1)).isoformat()
+        _mlb_pipeline_start = date.fromisoformat(MLB_PIPELINE_START_DATE)
 
-    # Status strip: today's card, yesterday backlog, total pending (MLB ML, edge ≥ 5%, on/after pipeline start).
-    if _mlb_record_all_bets.empty:
-        _today_pick_count = 0
-        _yday_unmarked = 0
-        _pending_total = 0
-    else:
-        _date_s = _mlb_record_all_bets["date_generated"].astype(str).str.strip()
-        _pending_mask = _mlb_record_all_bets["result_clean"].isna()
-        _date_parsed_for_status = pd.to_datetime(_date_s, errors="coerce").dt.date
-        _pipeline_date_ok = _date_parsed_for_status >= _mlb_pipeline_start
-        _sport_ok_status = _mlb_record_all_bets["sport"].astype(str).str.strip().str.upper().eq("MLB")
-        _sot_status = pd.to_numeric(_mlb_record_all_bets["spread_or_total"], errors="coerce")
-        _ml_line_status = np.isclose(_sot_status, -999.0, rtol=0.0, atol=0.01)
-        _edge_status = pd.to_numeric(_mlb_record_all_bets["my_edge_pct"], errors="coerce") >= 5.0
-        _status_base = _sport_ok_status & _ml_line_status & _edge_status & _pipeline_date_ok
-        _today_pick_count = int((_status_base & (_date_s == _today_iso)).sum())
-        _yday_unmarked = int((_status_base & (_date_s == _yesterday_iso) & _pending_mask).sum())
-        _pending_total = int((_status_base & _pending_mask).sum())
-    _status_c1, _status_c2, _status_c3 = st.columns(3)
-    _status_c1.metric("Today's Picks", _today_pick_count)
-    _status_c2.metric("Yesterday Unmarked", _yday_unmarked)
-    _status_c3.metric("Total Pending", _pending_total)
-
-    # Headline + chart + tiers: MLB moneyline (spread_or_total sentinel -999), resolved W/L only, edge ≥ 5%, on/after pipeline start.
-    _mlb_record_view = pd.DataFrame()
-    if not _mlb_record_all_bets.empty:
-        _sport_ok = _mlb_record_all_bets["sport"].astype(str).str.strip().str.upper().eq("MLB")
-        _sot = pd.to_numeric(_mlb_record_all_bets["spread_or_total"], errors="coerce")
-        _ml_line = np.isclose(_sot, -999.0, rtol=0.0, atol=0.01)
-        _edge_num = pd.to_numeric(_mlb_record_all_bets["my_edge_pct"], errors="coerce")
-        _resolved_wl = _mlb_record_all_bets["result_clean"].isin(("W", "L"))
-        _edge_ok = _edge_num >= 5.0
-        _date_parsed_record = pd.to_datetime(_mlb_record_all_bets["date_generated"], errors="coerce")
-        _pipeline_date_ok_record = _date_parsed_record.dt.date >= _mlb_pipeline_start
-        _mlb_record_view = _mlb_record_all_bets[
-            _sport_ok & _ml_line & _resolved_wl & _edge_ok & _pipeline_date_ok_record
-        ].copy()
-        if not _mlb_record_view.empty:
-            _mlb_record_view["date_parsed"] = pd.to_datetime(_mlb_record_view["date_generated"], errors="coerce")
-            _mlb_record_view = _mlb_record_view[_mlb_record_view["date_parsed"].notna()].copy()
-            _mlb_record_view["date_only"] = _mlb_record_view["date_parsed"].dt.date
-            _e = pd.to_numeric(_mlb_record_view["my_edge_pct"], errors="coerce").fillna(0.0)
-
-            def _mlb_record_edge_tier(val: float) -> str:
-                if val < 10.0:
-                    return "5-10%"
-                if val < 15.0:
-                    return "10-15%"
-                return "15%+"
-
-            _mlb_record_view["_edge_tier"] = _e.map(_mlb_record_edge_tier)
-
-    _tier_labels_headline = ["5-10%", "10-15%", "15%+"]
-    _hw = int((_mlb_record_view["result_clean"] == "W").sum()) if not _mlb_record_view.empty else 0
-    _hl = int((_mlb_record_view["result_clean"] == "L").sum()) if not _mlb_record_view.empty else 0
-    _h_pl, _h_roi = _mlb_flat_stake_pl_and_roi(_mlb_record_view, stake_usd=_STAKE) if not _mlb_record_view.empty else (0.0, 0.0)
-    _h_top1, _h_top2, _h_top3 = st.columns(3)
-    _h_top1.metric("Record", f"{_hw}-{_hl}")
-    _h_top2.metric("P/L", f"${_h_pl:+.2f}")
-    _h_top3.metric("ROI", f"{_h_roi:+.1f}%")
-
-    st.markdown("##### Cumulative P&L")
-    if _mlb_record_view.empty:
-        st.info("Cumulative P/L will appear once you have resolved moneyline picks with edge ≥ 5% in play_history.")
-    else:
-        _mlb_rf_chart = _mlb_record_view.copy()
-        _mlb_rf_chart["pnl_usd"] = _mlb_rf_chart.apply(
-            lambda r: _flat_bet_profit_usd(r.get("market_odds_at_time"), r.get("result_clean"), _STAKE), axis=1
-        )
-        _chart_df = _mlb_rf_chart.groupby("date_only")["pnl_usd"].sum().reset_index().rename(columns={"date_only": "day"})
-        if _chart_df.empty:
-            st.info("Cumulative P/L will appear once dated picks are available.")
+        _mlb_all_raw = load_play_history(league="MLB")
+        if _mlb_all_raw.empty:
+            _mlb_record_all_bets = pd.DataFrame()
         else:
-            _daily = _chart_df.groupby("day")["pnl_usd"].sum().reset_index()
-            _start_day = _daily["day"].min()
-            _end_day = _daily["day"].max()
-            _calendar = pd.date_range(_start_day, _end_day, freq="D")
-            _daily = _daily.set_index("day").reindex(_calendar.date, fill_value=0.0).rename_axis("day").reset_index()
-            _daily["cum_pnl"] = _daily["pnl_usd"].cumsum()
-            _fig = go.Figure()
-            _fig.add_trace(
-                go.Scatter(
-                    x=_daily["day"],
-                    y=_daily["cum_pnl"],
-                    mode="lines+markers",
-                    line=dict(color="#4caf50", width=3),
-                    marker=dict(size=5),
+            _mlb_record_all_bets = _dedupe_play_history_natural_key(_mlb_all_raw.copy())
+            _mlb_record_all_bets["result_clean"] = _mlb_record_all_bets["result"].apply(
+                lambda x: str(x).strip().upper() if x is not None and not pd.isna(x) else None
+            )
+
+        # Status strip: today's card, yesterday backlog, total pending (MLB ML, edge ≥ 5%, on/after pipeline start).
+        if _mlb_record_all_bets.empty:
+            _today_pick_count = 0
+            _yday_unmarked = 0
+            _pending_total = 0
+        else:
+            _date_s = _mlb_record_all_bets["date_generated"].astype(str).str.strip()
+            _pending_mask = _mlb_record_all_bets["result_clean"].isna()
+            _date_parsed_for_status = pd.to_datetime(_date_s, errors="coerce").dt.date
+            _pipeline_date_ok = _date_parsed_for_status >= _mlb_pipeline_start
+            _sport_ok_status = _mlb_record_all_bets["sport"].astype(str).str.strip().str.upper().eq("MLB")
+            _sot_status = pd.to_numeric(_mlb_record_all_bets["spread_or_total"], errors="coerce")
+            _ml_line_status = np.isclose(_sot_status, -999.0, rtol=0.0, atol=0.01)
+            _edge_status = pd.to_numeric(_mlb_record_all_bets["my_edge_pct"], errors="coerce") >= 5.0
+            _status_base = _sport_ok_status & _ml_line_status & _edge_status & _pipeline_date_ok
+            _today_pick_count = int((_status_base & (_date_s == _today_iso)).sum())
+            _yday_unmarked = int((_status_base & (_date_s == _yesterday_iso) & _pending_mask).sum())
+            _pending_total = int((_status_base & _pending_mask).sum())
+        _status_c1, _status_c2, _status_c3 = st.columns(3)
+        _status_c1.metric("Today's Picks", _today_pick_count)
+        _status_c2.metric("Yesterday Unmarked", _yday_unmarked)
+        _status_c3.metric("Total Pending", _pending_total)
+
+        # Headline + chart + tiers: MLB moneyline (spread_or_total sentinel -999), resolved W/L only, edge ≥ 5%, on/after pipeline start.
+        _mlb_record_view = pd.DataFrame()
+        if not _mlb_record_all_bets.empty:
+            _sport_ok = _mlb_record_all_bets["sport"].astype(str).str.strip().str.upper().eq("MLB")
+            _sot = pd.to_numeric(_mlb_record_all_bets["spread_or_total"], errors="coerce")
+            _ml_line = np.isclose(_sot, -999.0, rtol=0.0, atol=0.01)
+            _edge_num = pd.to_numeric(_mlb_record_all_bets["my_edge_pct"], errors="coerce")
+            _resolved_wl = _mlb_record_all_bets["result_clean"].isin(("W", "L"))
+            _edge_ok = _edge_num >= 5.0
+            _date_parsed_record = pd.to_datetime(_mlb_record_all_bets["date_generated"], errors="coerce")
+            _pipeline_date_ok_record = _date_parsed_record.dt.date >= _mlb_pipeline_start
+            _mlb_record_view = _mlb_record_all_bets[
+                _sport_ok & _ml_line & _resolved_wl & _edge_ok & _pipeline_date_ok_record
+            ].copy()
+            if not _mlb_record_view.empty:
+                _mlb_record_view["date_parsed"] = pd.to_datetime(_mlb_record_view["date_generated"], errors="coerce")
+                _mlb_record_view = _mlb_record_view[_mlb_record_view["date_parsed"].notna()].copy()
+                _mlb_record_view["date_only"] = _mlb_record_view["date_parsed"].dt.date
+                _e = pd.to_numeric(_mlb_record_view["my_edge_pct"], errors="coerce").fillna(0.0)
+
+                def _mlb_record_edge_tier(val: float) -> str:
+                    if val < 10.0:
+                        return "5-10%"
+                    if val < 15.0:
+                        return "10-15%"
+                    return "15%+"
+
+                _mlb_record_view["_edge_tier"] = _e.map(_mlb_record_edge_tier)
+
+        _tier_labels_headline = ["5-10%", "10-15%", "15%+"]
+        _hw = int((_mlb_record_view["result_clean"] == "W").sum()) if not _mlb_record_view.empty else 0
+        _hl = int((_mlb_record_view["result_clean"] == "L").sum()) if not _mlb_record_view.empty else 0
+        _h_pl, _h_roi = _mlb_flat_stake_pl_and_roi(_mlb_record_view, stake_usd=_STAKE) if not _mlb_record_view.empty else (0.0, 0.0)
+        _h_top1, _h_top2, _h_top3 = st.columns(3)
+        _h_top1.metric("Record", f"{_hw}-{_hl}")
+        _h_top2.metric("P/L", f"${_h_pl:+.2f}")
+        _h_top3.metric("ROI", f"{_h_roi:+.1f}%")
+
+        st.markdown("##### Cumulative P&L")
+        if _mlb_record_view.empty:
+            st.info("Cumulative P/L will appear once you have resolved moneyline picks with edge ≥ 5% in play_history.")
+        else:
+            _mlb_rf_chart = _mlb_record_view.copy()
+            _mlb_rf_chart["pnl_usd"] = _mlb_rf_chart.apply(
+                lambda r: _flat_bet_profit_usd(r.get("market_odds_at_time"), r.get("result_clean"), _STAKE), axis=1
+            )
+            _chart_df = _mlb_rf_chart.groupby("date_only")["pnl_usd"].sum().reset_index().rename(columns={"date_only": "day"})
+            if _chart_df.empty:
+                st.info("Cumulative P/L will appear once dated picks are available.")
+            else:
+                _daily = _chart_df.groupby("day")["pnl_usd"].sum().reset_index()
+                _start_day = _daily["day"].min()
+                _end_day = _daily["day"].max()
+                _calendar = pd.date_range(_start_day, _end_day, freq="D")
+                _daily = _daily.set_index("day").reindex(_calendar.date, fill_value=0.0).rename_axis("day").reset_index()
+                _daily["cum_pnl"] = _daily["pnl_usd"].cumsum()
+                _fig = go.Figure()
+                _fig.add_trace(
+                    go.Scatter(
+                        x=_daily["day"],
+                        y=_daily["cum_pnl"],
+                        mode="lines+markers",
+                        line=dict(color="#4caf50", width=3),
+                        marker=dict(size=5),
+                    )
                 )
-            )
-            _fig.add_hline(y=0, line_width=1, line_dash="dash", line_color="rgba(255,255,255,0.4)")
-            _fig.update_layout(
-                height=320,
-                margin=dict(t=15, b=30, l=30, r=10),
-                paper_bgcolor="rgba(0,0,0,0)",
-                plot_bgcolor="rgba(255,255,255,0.04)",
-                font=dict(color="rgba(255,255,255,0.9)", size=12),
-                xaxis=dict(title="Date", gridcolor="rgba(255,255,255,0.08)"),
-                yaxis=dict(title="Cumulative Profit ($)", gridcolor="rgba(255,255,255,0.08)", zeroline=False),
-                showlegend=False,
-            )
-            st.plotly_chart(_fig, use_container_width=True)
+                _fig.add_hline(y=0, line_width=1, line_dash="dash", line_color="rgba(255,255,255,0.4)")
+                _fig.update_layout(
+                    height=320,
+                    margin=dict(t=15, b=30, l=30, r=10),
+                    paper_bgcolor="rgba(0,0,0,0)",
+                    plot_bgcolor="rgba(255,255,255,0.04)",
+                    font=dict(color="rgba(255,255,255,0.9)", size=12),
+                    xaxis=dict(title="Date", gridcolor="rgba(255,255,255,0.08)"),
+                    yaxis=dict(title="Cumulative Profit ($)", gridcolor="rgba(255,255,255,0.08)", zeroline=False),
+                    showlegend=False,
+                )
+                st.plotly_chart(_fig, use_container_width=True)
 
-    st.markdown("##### Edge Tier Breakdown")
-    _tier_rows = []
-    if _mlb_record_view.empty:
-        for _tier in _tier_labels_headline:
-            _tier_rows.append(
-                {"Tier": _tier, "Picks": 0, "W-L": "0-0", "Win %": 0.0, "Total Wagered": 0.0, "P/L": 0.0, "ROI": 0.0}
-            )
-    else:
-        for _tier in _tier_labels_headline:
-            _g = _mlb_record_view[_mlb_record_view["_edge_tier"] == _tier]
-            _picks = len(_g)
-            _w = int((_g["result_clean"] == "W").sum())
-            _l = int((_g["result_clean"] == "L").sum())
-            _wl_denom = _w + _l
-            _win_pct = (100.0 * _w / _wl_denom) if _wl_denom else 0.0
-            _wagered = float(_picks * _STAKE)
-            _pl, _roi = _mlb_flat_stake_pl_and_roi(_g, stake_usd=_STAKE)
-            _tier_rows.append(
-                {
-                    "Tier": _tier,
-                    "Picks": _picks,
-                    "W-L": f"{_w}-{_l}",
-                    "Win %": _win_pct,
-                    "Total Wagered": _wagered,
-                    "P/L": _pl,
-                    "ROI": _roi,
-                }
-            )
-    _tier_df = pd.DataFrame(_tier_rows)
-    _tier_show = _tier_df.copy()
-    _tier_show["Win %"] = _tier_show["Win %"].map(lambda x: f"{x:.1f}%")
-    _tier_show["Total Wagered"] = _tier_show["Total Wagered"].map(lambda x: f"${x:,.0f}")
-    _tier_show["P/L"] = _tier_show["P/L"].map(lambda x: f"${x:+.2f}")
-    _tier_show["ROI"] = _tier_show["ROI"].map(lambda x: f"{x:+.1f}%")
+        st.markdown("##### Edge Tier Breakdown")
+        _tier_rows = []
+        if _mlb_record_view.empty:
+            for _tier in _tier_labels_headline:
+                _tier_rows.append(
+                    {"Tier": _tier, "Picks": 0, "W-L": "0-0", "Win %": 0.0, "Total Wagered": 0.0, "P/L": 0.0, "ROI": 0.0}
+                )
+        else:
+            for _tier in _tier_labels_headline:
+                _g = _mlb_record_view[_mlb_record_view["_edge_tier"] == _tier]
+                _picks = len(_g)
+                _w = int((_g["result_clean"] == "W").sum())
+                _l = int((_g["result_clean"] == "L").sum())
+                _wl_denom = _w + _l
+                _win_pct = (100.0 * _w / _wl_denom) if _wl_denom else 0.0
+                _wagered = float(_picks * _STAKE)
+                _pl, _roi = _mlb_flat_stake_pl_and_roi(_g, stake_usd=_STAKE)
+                _tier_rows.append(
+                    {
+                        "Tier": _tier,
+                        "Picks": _picks,
+                        "W-L": f"{_w}-{_l}",
+                        "Win %": _win_pct,
+                        "Total Wagered": _wagered,
+                        "P/L": _pl,
+                        "ROI": _roi,
+                    }
+                )
+        _tier_df = pd.DataFrame(_tier_rows)
+        _tier_show = _tier_df.copy()
+        _tier_show["Win %"] = _tier_show["Win %"].map(lambda x: f"{x:.1f}%")
+        _tier_show["Total Wagered"] = _tier_show["Total Wagered"].map(lambda x: f"${x:,.0f}")
+        _tier_show["P/L"] = _tier_show["P/L"].map(lambda x: f"${x:+.2f}")
+        _tier_show["ROI"] = _tier_show["ROI"].map(lambda x: f"{x:+.1f}%")
 
-    def _mlb_record_roi_cell_style(row: pd.Series) -> list[str]:
-        styles = [""] * len(row)
-        try:
-            roi_raw = float(_tier_df.loc[row.name, "ROI"])
-        except Exception:
-            roi_raw = 0.0
-        roi_idx = list(row.index).index("ROI")
-        styles[roi_idx] = "color: #81c784; font-weight: 700;" if roi_raw > 0 else ("color: #e57373; font-weight: 700;" if roi_raw < 0 else "")
-        return styles
+        def _mlb_record_roi_cell_style(row: pd.Series) -> list[str]:
+            styles = [""] * len(row)
+            try:
+                roi_raw = float(_tier_df.loc[row.name, "ROI"])
+            except Exception:
+                roi_raw = 0.0
+            roi_idx = list(row.index).index("ROI")
+            styles[roi_idx] = "color: #81c784; font-weight: 700;" if roi_raw > 0 else ("color: #e57373; font-weight: 700;" if roi_raw < 0 else "")
+            return styles
 
-    st.dataframe(_tier_show.style.apply(_mlb_record_roi_cell_style, axis=1).hide(axis="index"), use_container_width=True)
+        st.dataframe(_tier_show.style.apply(_mlb_record_roi_cell_style, axis=1).hide(axis="index"), use_container_width=True)
 
 with tab_mark_results:
     st.markdown('<span id="mark-results-section"></span>', unsafe_allow_html=True)
@@ -4275,7 +4287,10 @@ with tab_mark_results:
         st.info("No past plays in the last 90 days to mark. Plays from yesterday and earlier appear here once they are archived.")
 
 with tab_play_history:
-    render_ncaab_record(clear_history_cache=_load_play_history_cached.clear)
+    render_ncaab_record(
+        clear_history_cache=_load_play_history_cached.clear,
+        profit_for_result=_flat_bet_profit_usd,
+    )
 
 with tab_manual_odds:
     st.subheader("Manual Odds")

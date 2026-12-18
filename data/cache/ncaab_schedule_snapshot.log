@@ -1,0 +1,21 @@
+
+=== fetch_ncaab_odds.py --snapshots-only --job snapshot ===
+NCAAB season key: 2027  slate date ET: 2026-12-16
+Odds API events=58 future_games=51 dropped_already_started=7 credits this pull=1 used=9 remaining=491
+credits this pull=1 used=9 remaining=491
+Stored 51 pre-tip spread snapshots. Close = last capture before tip.
+Snapshots only: stored 51 pre-tip game(s). live_ncaab_odds.json was not changed and picks were not re-run.
+
+=== fetch_ncaab_odds.py --snapshots-only --job snapshot ===
+NCAAB season key: 2027  slate date ET: 2026-12-16
+Odds API events=32 future_games=15 dropped_already_started=17 credits this pull=1 used=10 remaining=490
+credits this pull=1 used=10 remaining=490
+Stored 15 pre-tip spread snapshots. Close = last capture before tip.
+Snapshots only: stored 15 pre-tip game(s). live_ncaab_odds.json was not changed and picks were not re-run.
+
+=== fetch_ncaab_odds.py --snapshots-only --job snapshot ===
+NCAAB season key: 2027  slate date ET: 2026-12-17
+Odds API events=38 future_games=37 dropped_already_started=1 credits this pull=1 used=12 remaining=488
+credits this pull=1 used=12 remaining=488
+Stored 37 pre-tip spread snapshots. Close = last capture before tip.
+Snapshots only: stored 37 pre-tip game(s). live_ncaab_odds.json was not changed and picks were not re-run.

@@ -1,0 +1,5 @@
+
+=== grade_ncaab_shadow.py --date 2026-12-16 ===
+Shadow rows 12 (2026-12-16). Graded against the pick-time Odds API line: 0. Close/CLV filled: 12. play_history rows updated: 12.
+Voided after the 2026-04-06 title game: 0. Pending on or before that date: 0, graded from finals: 0.
+[grade] credits this pull=0 remaining=490

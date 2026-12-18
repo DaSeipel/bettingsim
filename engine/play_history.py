@@ -13,6 +13,8 @@ from typing import Optional
 
 import pandas as pd
 
+from engine.utils import ncaab_record_season
+
 
 logger = logging.getLogger(__name__)
 
@@ -72,9 +74,45 @@ def _ensure_result_columns(conn: sqlite3.Connection) -> None:
         ("build_status", "TEXT"),
         ("closing_spread", "REAL"),
         ("clv_pts", "REAL"),
+        ("season", "INTEGER"),
     ):
         if name not in cols:
             conn.execute(f"ALTER TABLE play_history ADD COLUMN {name} {decl}")
+
+
+def backfill_ncaab_seasons(db_path: Path | None = None) -> dict[str, int]:
+    """Set season from the game date. Does not insert or delete rows."""
+    path = db_path or _default_db_path()
+    if not path.exists():
+        return {"rows": 0, "2026": 0, "2027": 0, "outside": 0}
+    conn = sqlite3.connect(path)
+    try:
+        _create_table(conn)
+        rows = conn.execute(
+            """
+            SELECT play_id, game_date, date_generated
+            FROM play_history
+            WHERE sport LIKE 'NCAAB%'
+            """
+        ).fetchall()
+        counts = {"rows": len(rows), "2026": 0, "2027": 0, "outside": 0}
+        for play_id, game_date, date_generated in rows:
+            source = game_date if game_date and str(game_date).strip() else date_generated
+            season = ncaab_record_season(source)
+            if season == 2026:
+                counts["2026"] += 1
+            elif season == 2027:
+                counts["2027"] += 1
+            else:
+                counts["outside"] += 1
+            conn.execute(
+                "UPDATE play_history SET season = ? WHERE play_id = ?",
+                (season, play_id),
+            )
+        conn.commit()
+        return counts
+    finally:
+        conn.close()
 
 
 def archive_value_plays(
@@ -168,13 +206,14 @@ def archive_value_plays(
                     recommended_stake = None
             else:
                 recommended_stake = None
+            season_year = ncaab_record_season(date_str) if str(sport).upper().startswith("NCAAB") else None
             conn.execute(
                 """
                 INSERT INTO play_history
                 (date_generated, sport, home_team, away_team, bet_type, recommended_side,
                  spread_or_total, my_edge_pct, my_probability, market_odds_at_time,
-                 recommended_stake, confidence_tier, reasoning_summary)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 recommended_stake, confidence_tier, reasoning_summary, season)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(date_generated, sport, home_team, away_team, bet_type, recommended_side, spread_or_total)
                 DO UPDATE SET
                     my_edge_pct = excluded.my_edge_pct,
@@ -182,7 +221,8 @@ def archive_value_plays(
                     market_odds_at_time = excluded.market_odds_at_time,
                     recommended_stake = excluded.recommended_stake,
                     confidence_tier = excluded.confidence_tier,
-                    reasoning_summary = excluded.reasoning_summary
+                    reasoning_summary = excluded.reasoning_summary,
+                    season = excluded.season
                 """,
                 (
                     date_str,
@@ -198,6 +238,7 @@ def archive_value_plays(
                     recommended_stake,
                     confidence_tier,
                     reasoning_summary,
+                    season_year,
                 ),
             )
             n += 1
@@ -254,6 +295,7 @@ def archive_ncaab_shadow_plays(
                 market_spread_f = None
             captured = row.get("odds_captured_at")
             captured_s = str(captured).strip() if captured is not None and not pd.isna(captured) else None
+            season_year = ncaab_record_season(game_date)
             conn.execute(
                 """
                 INSERT INTO play_history
@@ -261,9 +303,9 @@ def archive_ncaab_shadow_plays(
                  spread_or_total, my_edge_pct, my_probability, market_odds_at_time,
                  recommended_stake, confidence_tier, reasoning_summary,
                  game_date, blended_edge, raw_model_margin, market_spread,
-                 odds_captured_at, shadow, build_status)
+                 odds_captured_at, shadow, build_status, season)
                 VALUES (?, 'NCAAB', ?, ?, 'Spread', ?, ?, ?, 0, ?, NULL, 'uncalibrated', NULL,
-                        ?, ?, ?, ?, ?, 1, 'shadow')
+                        ?, ?, ?, ?, ?, 1, 'shadow', ?)
                 ON CONFLICT(date_generated, sport, home_team, away_team, bet_type, recommended_side, spread_or_total)
                 DO UPDATE SET
                     my_edge_pct = excluded.my_edge_pct,
@@ -275,7 +317,8 @@ def archive_ncaab_shadow_plays(
                     market_spread = excluded.market_spread,
                     odds_captured_at = excluded.odds_captured_at,
                     shadow = 1,
-                    build_status = 'shadow'
+                    build_status = 'shadow',
+                    season = excluded.season
                 """,
                 (
                     game_date,
@@ -290,6 +333,7 @@ def archive_ncaab_shadow_plays(
                     margin_f,
                     market_spread_f,
                     captured_s,
+                    season_year,
                 ),
             )
             n += 1

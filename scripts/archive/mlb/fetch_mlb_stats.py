@@ -29,7 +29,7 @@ import requests
 REQUEST_TIMEOUT = 30
 REQUEST_SLEEP_S = 0.12
 BASE = "https://statsapi.mlb.com/api/v1"
-APP_ROOT = Path(__file__).resolve().parent.parent
+APP_ROOT = Path(__file__).resolve().parents[3]
 OUTPUT_PATH = APP_ROOT / "data" / "mlb" / "team_stats.csv"
 OUTPUT_2025_PATH = APP_ROOT / "data" / "mlb" / "team_stats_2025.csv"
 OUTPUT_2026_PATH = APP_ROOT / "data" / "mlb" / "team_stats_2026.csv"
